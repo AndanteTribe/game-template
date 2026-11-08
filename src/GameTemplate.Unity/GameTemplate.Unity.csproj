@@ -7,7 +7,7 @@
     <Authors>AndanteTribe</Authors>
     <Copyright>© AndanteTribe</Copyright>
     <Description>A Unity game development template based on DDD and Layered Architecture.</Description>
-    <PackageProjectUrl>https://github.com/AndanteTribe/game-template-unity</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/AndanteTribe/game-template</PackageProjectUrl>
     <RepositoryUrl>$(PackageProjectUrl)</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
