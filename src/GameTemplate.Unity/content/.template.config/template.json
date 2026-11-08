@@ -70,6 +70,34 @@
       "replaces": "com.defaultcompany.gametemplate.unity.analyzer",
       "fileRename": "com.defaultcompany.gametemplate.unity.analyzer"
     },
+    "ResourcesPackageName": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          { "type": "const", "value": "com" },
+          { "type": "ref", "value": "CompanyName" },
+          { "type": "ref", "value": "name" },
+          { "type": "const", "value": "resources" }
+        ],
+        "separator": "."
+      }
+    },
+    "ResourcesPackageNameLower": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": { "source": "ResourcesPackageName", "toLower": true }
+    },
+    "ResourcesPackageId": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "ResourcesPackageNameLower",
+        "steps": [{ "regex": "[^a-z0-9.-]+", "replacement": "-" }]
+      },
+      "replaces": "com.defaultcompany.gametemplate.unity.resources",
+      "fileRename": "com.defaultcompany.gametemplate.unity.resources"
+    },
     "UnityVersion": {
       "type": "parameter",
       "datatype": "choice",

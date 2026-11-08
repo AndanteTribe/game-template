@@ -36,7 +36,9 @@ internal static class UnityProjectInitializer
         try
         {
             await CreateProjectAsync(archivePath, projectPath);
-            await UnityPackageInitializer.InitializeAsync(projectPath);
+            await Task.WhenAll(
+                UnityPackageInitializer.InitializeAsync(projectPath),
+                ResourcesInitializer.InitializeAsync(projectPath));
             projectCreated = true;
         }
         finally
