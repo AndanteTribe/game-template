@@ -3,4 +3,7 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'GameTemplate.Unity.Initializer'">
     <SkipUnityInitialization>true</SkipUnityInitialization>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'GameTemplate.Unity.Analyzer'">
+    <SkipUnityAnalyzerInitialization>true</SkipUnityAnalyzerInitialization>
+  </PropertyGroup>
 </Project>

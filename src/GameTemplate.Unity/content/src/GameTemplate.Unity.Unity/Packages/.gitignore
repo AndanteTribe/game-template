@@ -1,0 +1,3 @@
+# Template-authoring build outputs only. This file is not distributed to generated projects.
+/com.defaultcompany.gametemplate.unity.analyzer/GameTemplate.Unity.Analyzer.dll
+/com.defaultcompany.gametemplate.unity.analyzer/Microsoft.Unity.Analyzers.dll

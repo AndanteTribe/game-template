@@ -1,0 +1,7 @@
+{
+  "name": "com.defaultcompany.gametemplate.unity.analyzer",
+  "version": "1.0.0",
+  "displayName": "GameTemplate.Unity Analyzer",
+  "description": "Project Roslyn analyzer and Microsoft.Unity.Analyzers.",
+  "author": { "name": "DefaultCompany" }
+}

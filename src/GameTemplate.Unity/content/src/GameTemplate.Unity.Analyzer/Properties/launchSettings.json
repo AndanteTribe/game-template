@@ -1,0 +1,12 @@
+{
+    "profiles": {
+        "GameTemplate.Unity.Domain": {
+            "commandName": "DebugRoslynComponent",
+            "targetProject": "../GameTemplate.Unity.Domain/GameTemplate.Unity.Domain.csproj"
+        },
+        "GameTemplate.Unity.Application": {
+            "commandName": "DebugRoslynComponent",
+            "targetProject": "../GameTemplate.Unity.Application/GameTemplate.Unity.Application.csproj"
+        }
+    }
+}

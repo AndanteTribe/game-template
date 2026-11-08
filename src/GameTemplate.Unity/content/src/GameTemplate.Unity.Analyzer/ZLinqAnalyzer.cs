@@ -1,0 +1,68 @@
+using System;
+using System.Collections.Immutable;
+using GameTemplate.Unity.Analyzer.Utils;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace GameTemplate.Unity.Analyzer;
+
+/// <summary>
+/// Reports System.Linq usage that should use ZLinq instead.
+/// </summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class ZLinqAnalyzer : DiagnosticAnalyzer
+{
+    private static readonly DiagnosticDescriptor s_rule = new(
+        "ZLINQ001", "System.Linq の代わりに ZLinq を使用する",
+        "System.Linq の '{0}' は使用できません。ZLinq を使用してください",
+        "Performance", DiagnosticSeverity.Error, isEnabledByDefault: false);
+
+    /// <inheritdoc />
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [s_rule];
+
+    /// <inheritdoc />
+    public override void Initialize(AnalysisContext context)
+    {
+        context.EnableConcurrentExecution();
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.RegisterSyntaxNodeAction(AnalyzeUsing, SyntaxKind.UsingDirective);
+        context.RegisterOperationAction(AnalyzeMethodUsage, OperationKind.Invocation, OperationKind.MethodReference);
+    }
+
+    private static void AnalyzeUsing(SyntaxNodeAnalysisContext context)
+    {
+        var directive = (UsingDirectiveSyntax)context.Node;
+        if (directive.Name is not { } name)
+        {
+            return;
+        }
+        var symbol = context.SemanticModel.GetSymbolInfo(name, context.CancellationToken).Symbol;
+        var space = symbol as INamespaceSymbol ?? symbol?.ContainingNamespace;
+        if (space?.MatchesNamespace("System.Linq".AsSpan()) == true)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(s_rule, name.GetLocation(), name.ToString()));
+        }
+    }
+
+    private static void AnalyzeMethodUsage(OperationAnalysisContext context)
+    {
+        var method = context.Operation switch
+        {
+            IInvocationOperation invocation => invocation.TargetMethod,
+            IMethodReferenceOperation reference => reference.Method,
+            _ => null
+        };
+        if (method is null)
+        {
+            return;
+        }
+        method = method.ReducedFrom ?? method;
+        if (method.ContainingNamespace.MatchesNamespace("System.Linq".AsSpan()))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(s_rule, context.Operation.Syntax.GetLocation(), method.Name));
+        }
+    }
+}

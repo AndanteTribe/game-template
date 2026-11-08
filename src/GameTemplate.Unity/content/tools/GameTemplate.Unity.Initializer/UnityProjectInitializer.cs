@@ -36,6 +36,7 @@ internal static class UnityProjectInitializer
         try
         {
             await CreateProjectAsync(archivePath, projectPath);
+            await UnityPackageInitializer.InitializeAsync(projectPath);
             projectCreated = true;
         }
         finally
@@ -205,14 +206,16 @@ internal static class UnityProjectInitializer
                 throw new InvalidDataException("Template is missing " + requiredPath);
             }
         }
-        await File.WriteAllTextAsync(
-            Path.Combine(projectPath, "ProjectSettings", "ProjectVersion.txt"),
-            "m_EditorVersion: " + EditorVersion + "\n");
-        var playerSettingsPath = Path.Combine(projectPath, "ProjectSettings", "ProjectSettings.asset");
-        await UpdatePlayerSettingsAsync(playerSettingsPath);
+        await Task.WhenAll(
+            File.WriteAllTextAsync(
+                Path.Combine(projectPath, "ProjectSettings", "ProjectVersion.txt"),
+                "m_EditorVersion: " + EditorVersion + "\n"),
+            UpdatePlayerSettingsAsync(projectPath),
+            UpdateBuildSettingsAsync(projectPath));
 
-        static async Task UpdatePlayerSettingsAsync(string playerSettingsPath)
+        static async Task UpdatePlayerSettingsAsync(string projectPath)
         {
+            var playerSettingsPath = Path.Combine(projectPath, "ProjectSettings", "ProjectSettings.asset");
             var yaml = await File.ReadAllBytesAsync(playerSettingsPath);
 
             var productRange = FindValueRange(yaml, "  productName: "u8);
@@ -226,18 +229,6 @@ internal static class UnityProjectInitializer
             await stream.WriteAsync(yaml.AsMemory(first.End..second.Start));
             await JsonSerializer.SerializeAsync(stream, secondValue);
             await stream.WriteAsync(yaml.AsMemory(second.End..));
-
-            static Range FindValueRange(ReadOnlySpan<byte> yaml, ReadOnlySpan<byte> prefix)
-            {
-                var match = yaml.IndexOf(prefix);
-                if (match < 0)
-                {
-                    throw new InvalidDataException("Expected " + Encoding.UTF8.GetString(prefix) + " in ProjectSettings.asset");
-                }
-                var start = match + prefix.Length;
-                var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
-                return start..(end < 0 ? yaml.Length : start + end);
-            }
 
         }
 
@@ -279,6 +270,38 @@ internal static class UnityProjectInitializer
                 }
             }
         }
+    }
+
+    private static async Task UpdateBuildSettingsAsync(string projectPath)
+    {
+        var meta = await File.ReadAllBytesAsync(Path.Combine(projectPath, "Assets", "Scenes", "System.unity.meta"));
+        var sceneGuidRange = FindValueRange(meta, "guid: "u8);
+        var settingsPath = Path.Combine(projectPath, "ProjectSettings", "EditorBuildSettings.asset");
+        var yaml = await File.ReadAllBytesAsync(settingsPath);
+        var pathRange = FindValueRange(yaml, "    path: "u8);
+        if (!yaml.AsSpan()[pathRange].SequenceEqual("Assets/Scenes/SampleScene.unity"u8))
+        {
+            throw new InvalidDataException("Expected SampleScene as the first scene in EditorBuildSettings.asset.");
+        }
+        var guidRange = FindValueRange(yaml, "    guid: "u8);
+        await using var stream = File.Create(settingsPath);
+        await stream.WriteAsync(yaml.AsMemory(..pathRange.Start));
+        stream.Write("Assets/Scenes/System.unity"u8);
+        await stream.WriteAsync(yaml.AsMemory(pathRange.End..guidRange.Start));
+        await stream.WriteAsync(meta.AsMemory()[sceneGuidRange]);
+        await stream.WriteAsync(yaml.AsMemory(guidRange.End..));
+    }
+
+    private static Range FindValueRange(ReadOnlySpan<byte> yaml, ReadOnlySpan<byte> prefix)
+    {
+        var match = yaml.IndexOf(prefix);
+        if (match < 0)
+        {
+            throw new InvalidDataException("Expected " + Encoding.UTF8.GetString(prefix) + " in YAML.");
+        }
+        var start = match + prefix.Length;
+        var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
+        return start..(end < 0 ? yaml.Length : start + end);
     }
 
     private static async Task FinishInitializationAsync(string initializerPath, string projectPath, string markerPath, bool projectCreated)

@@ -1,0 +1,19 @@
+{
+  "name": "GameTemplate.Unity.Framework",
+  "rootNamespace": "GameTemplate.Unity.Framework",
+  "references": [
+    "GUID:b0214a6008ed146ff8f122a6a9c2f6cc",
+    "GUID:2270e4a31d35467faf69a7fee74d8ac0",
+    "GUID:2a8817ca2dab4b64be1d5e08c27b7f57",
+    "GUID:0ddbd75640664185addc8930d928ec8b",
+    "GUID:c52c88138b814a12a3d937f692c80aab",
+    "GUID:f51ebe6a0ceec4240a699833d6309b23"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "NRandom.dll",
+    "ZLinq.dll"
+  ],
+  "autoReferenced": false,
+  "noEngineReferences": false
+}

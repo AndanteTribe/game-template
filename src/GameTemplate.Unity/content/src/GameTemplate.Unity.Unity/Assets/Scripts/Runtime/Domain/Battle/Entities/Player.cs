@@ -1,0 +1,29 @@
+using System;
+using GameTemplate.Unity.Domain.Battle.VO;
+
+namespace GameTemplate.Unity.Domain.Battle.Entities;
+
+/// <summary>
+/// A battle participant whose state is changed by services within the domain assembly.
+/// </summary>
+public sealed class Player(PlayerId id, string name, int maxHp) : IEquatable<Player>
+{
+    public readonly PlayerId Id = id;
+
+    public readonly string Name = name;
+
+    public int MaxHp { get; internal set; } =
+        maxHp > 0 ? maxHp : throw new ArgumentOutOfRangeException(nameof(maxHp), maxHp, "最大HPは1以上を指定してください。");
+
+    public int CurrentHp { get; internal set; } = maxHp;
+
+    public Player(string name, int maxHp) : this(new PlayerId(), name, maxHp)
+    {
+    }
+
+    public bool Equals(Player? other) => other is not null && Id == other.Id;
+
+    public override bool Equals(object? obj) => obj is Player other && Equals(other);
+
+    public override int GetHashCode() => Id.GetHashCode();
+}

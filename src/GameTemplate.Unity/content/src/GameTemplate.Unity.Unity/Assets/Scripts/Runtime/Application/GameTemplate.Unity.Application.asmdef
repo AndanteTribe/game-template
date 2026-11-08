@@ -1,0 +1,14 @@
+{
+  "name": "GameTemplate.Unity.Application",
+  "rootNamespace": "GameTemplate.Unity.Application",
+  "references": ["GUID:2270e4a31d35467faf69a7fee74d8ac0"],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Backport.dll",
+    "ZLinq.dll",
+    "Extensions.dll",
+    "System.Runtime.CompilerServices.Unsafe.dll"
+  ],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

@@ -1,0 +1,16 @@
+{
+  "AdditionalImports": [
+    { "Path": "Global.props", "Position": 0 }
+  ],
+  "AdditionalImportsAdditionalProjects": [
+    "GameTemplate.Unity.Domain.csproj",
+    "GameTemplate.Unity.Application.csproj",
+    "GameTemplate.Unity.Infrastructure.Shared.csproj",
+    "GameTemplate.Unity.Presentation.csproj",
+    "GameTemplate.Unity.Framework.csproj",
+    "GameTemplate.Unity.Editor.csproj",
+    "GameTemplate.Unity.Tests.Shared.csproj"
+  ],
+  "EnableAddAnalyzerReferences": false,
+  "AddAnalyzerReferencesAdditionalProjects": []
+}

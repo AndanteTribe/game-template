@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
     <PackageId>AndanteTribe.GameTemplate.Unity</PackageId>
     <PackageVersion>0.1.0</PackageVersion>
     <Authors>AndanteTribe</Authors>
@@ -21,6 +22,29 @@
     <Content Include="content/**/*"
              Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/src/*.Unity/**;content/src/.unity-template-*/**;content/tools/*/unity-project.created"
              Pack="true" PackagePath="content" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/.gitignore"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/.editorconfig"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Global.props"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/ProjectSettings/CsprojModifierSettings.json"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/ProjectSettings/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/**/*"
+             Exclude="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/*.dll"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts.meta"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests.meta"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests/**/*"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Tests/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scenes/**/*"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Scenes/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/NuGet.config;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/NuGet.config.meta;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config.meta;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/package.json;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/package.json.meta"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts/**/*"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Scripts/" />
     <Content Include="../../.editorconfig;../../.gitattributes;../../.gitignore"
              Pack="true" PackagePath="content/" />
   </ItemGroup>
