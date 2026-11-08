@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <UnityAnalyzerDirectory>$(MSBuildThisFileDirectory)../GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/</UnityAnalyzerDirectory>
+    <UnityAnalyzerFile>$(UnityAnalyzerDirectory)$(AssemblyName).dll</UnityAnalyzerFile>
+  </PropertyGroup>
+  <Target Name="BuildUnityAnalyzerIfMissing"
+          BeforeTargets="CollectPackageReferences;Restore"
+          Condition="'$(SkipUnityAnalyzerInitialization)' != 'true' and (!Exists('$(UnityAnalyzerFile)') or !Exists('$(UnityAnalyzerDirectory)Microsoft.Unity.Analyzers.dll'))">
+    <Message Importance="high" Text="Building the Unity project analyzer..." />
+    <!-- The inner restore/build must not launch this target again. -->
+    <Exec Command="dotnet build &quot;$(MSBuildProjectFullPath)&quot; -c Release --property:SkipUnityAnalyzerInitialization=true"
+          StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
+  </Target>
+  <!-- Keep the distribution-only package out of this project's compiler inputs. -->
+  <Target Name="ExcludeUnityAnalyzerFromCompilation" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <!-- Preserve this MSBuild metadata condition during dotnet new processing. -->
+<!--/-:msbuild-conditional:noEmit -->
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == 'Microsoft.Unity.Analyzers'" />
+<!--/+:msbuild-conditional:noEmit -->
+    </ItemGroup>
+  </Target>
+  <Target Name="CopyAnalyzerToUnity" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(UnityAnalyzerDirectory)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(PkgMicrosoft_Unity_Analyzers)/analyzers/dotnet/cs/Microsoft.Unity.Analyzers.dll"
+          DestinationFolder="$(UnityAnalyzerDirectory)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

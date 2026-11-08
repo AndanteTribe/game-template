@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <UnitySetupDirectory>$(MSBuildThisFileDirectory)</UnitySetupDirectory>
+  </PropertyGroup>
+  <Target Name="CreateUnityProjectIfMissing"
+          BeforeTargets="CollectPackageReferences;Restore"
+          Condition="'$(SkipUnityInitialization)' != 'true' And !Exists('$(UnitySetupDirectory)unity-project.created')">
+    <Message Importance="high" Text="Extracting Unity Universal 3D project files (no Editor startup)..." />
+    <!-- The inner restore/build must not launch this target again. -->
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectFullPath)&quot; --property:SkipUnityInitialization=true" WorkingDirectory="$(UnitySetupDirectory)" />
+  </Target>
+</Project>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>GameTemplate.Unity.Domain</RootNamespace>
+    <!-- IDE0005 requires XML documentation parsing during builds. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../GameTemplate.Unity.Analyzer/GameTemplate.Unity.Analyzer.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <Compile Include="../GameTemplate.Unity.Unity/Assets/Scripts/Runtime/Domain/**/*.cs"
+             Link="Domain/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
+    <PackageReference Include="AndanteTribe.Backport" Version="1.1.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ZLinq" Version="1.6.1" />
+    <PackageReference Include="AndanteTribe.Extensions" Version="1.0.1" />
+    <PackageReference Include="AndanteTribe.EntityAccessAnalyzer" Version="1.0.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

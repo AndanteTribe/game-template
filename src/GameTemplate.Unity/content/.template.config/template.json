@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "AndanteTribe",
+  "classifications": ["Solution", "Unity", "URP"],
+  "identity": "AndanteTribe.GameTemplate.Unity",
+  "name": "GameTemplate.Unity",
+  "shortName": "game-unity",
+  "sourceName": "GameTemplate.Unity",
+  "preferNameDirectory": true,
+  "constraints": {
+    "minimum-sdk": {
+      "type": "sdk-version",
+      "args": "[10.0.100,)"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "copyOnly": [".editorconfig", ".gitattributes", ".gitignore"],
+      "modifiers": [
+        {
+          "exclude": [
+            "src/.unity-template-*/**",
+            "src/GameTemplate.Unity.Unity/Packages/.gitignore",
+            "tools/*/unity-project.created"
+          ]
+        }
+      ]
+    }
+  ],
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "CompanyName": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Company name",
+      "description": "Company or creator name used for Unity Player Settings companyName.",
+      "defaultValue": "DefaultCompany",
+      "replaces": "DefaultCompany"
+    },
+    "AnalyzerPackageName": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          { "type": "const", "value": "com" },
+          { "type": "ref", "value": "CompanyName" },
+          { "type": "ref", "value": "name" },
+          { "type": "const", "value": "analyzer" }
+        ],
+        "separator": "."
+      }
+    },
+    "AnalyzerPackageNameLower": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": { "source": "AnalyzerPackageName", "toLower": true }
+    },
+    "AnalyzerPackageId": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "AnalyzerPackageNameLower",
+        "steps": [{ "regex": "[^a-z0-9.-]+", "replacement": "-" }]
+      },
+      "replaces": "com.defaultcompany.gametemplate.unity.analyzer",
+      "fileRename": "com.defaultcompany.gametemplate.unity.analyzer"
+    },
+    "UnityVersion": {
+      "type": "parameter",
+      "datatype": "choice",
+      "displayName": "Unity version",
+      "description": "Unity Editor version (currently a placeholder version).",
+      "defaultValue": "6000.7.0f1",
+      "replaces": "UNITY_EDITOR_VERSION_PLACEHOLDER",
+      "choices": [
+        { "choice": "6000.7.0f1", "description": "Unity 6000.7.0f1" }
+      ]
+    }
+  },
+  "postActions": [
+    {
+      "description": "Restore the .NET solution and initialize its Unity Universal 3D project.",
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": false,
+      "manualInstructions": [
+        { "text": "Run dotnet restore from the solution directory to initialize the Unity project." }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "GameTemplate.Unity.slnx"
+    }
+  ]
+}

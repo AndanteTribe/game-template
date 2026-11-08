@@ -1,0 +1,14 @@
+{
+  "name": "GameTemplate.Unity.Domain",
+  "rootNamespace": "GameTemplate.Unity.Domain",
+  "references": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Backport.dll",
+    "ZLinq.dll",
+    "Extensions.dll",
+    "System.Runtime.CompilerServices.Unsafe.dll"
+  ],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

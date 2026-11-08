@@ -1,0 +1,16 @@
+{
+  "name": "GameTemplate.Unity.Tests.Shared",
+  "rootNamespace": "GameTemplate.Unity.Tests.Shared",
+  "references": [
+    "GUID:2270e4a31d35467faf69a7fee74d8ac0",
+    "GUID:2a8817ca2dab4b64be1d5e08c27b7f57",
+    "GUID:0ddbd75640664185addc8930d928ec8b"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "noEngineReferences": true
+}

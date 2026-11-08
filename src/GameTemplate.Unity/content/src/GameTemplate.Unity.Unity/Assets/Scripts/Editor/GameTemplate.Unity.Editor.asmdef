@@ -1,0 +1,14 @@
+{
+  "name": "GameTemplate.Unity.Editor",
+  "rootNamespace": "GameTemplate.Unity.Editor",
+  "references": [
+    "GUID:b3c4611d055ad4f48bdd61f25214cd89"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "noEngineReferences": false
+}
