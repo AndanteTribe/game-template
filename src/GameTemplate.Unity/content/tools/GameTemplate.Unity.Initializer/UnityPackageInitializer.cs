@@ -14,6 +14,7 @@ internal static class UnityPackageInitializer
         ("com.unity.cinemachine", "6.7.0"),
         ("com.unity.pipeline", "0.10.0-exp.1"),
         ("com.unity.test-framework", "1.9.0"),
+        ("com.unity.testtools.codecoverage", "1.3.0"),
         ("com.unity.timeline", "6.7.0")
     ];
 

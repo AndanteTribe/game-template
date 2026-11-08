@@ -1,0 +1,89 @@
+name: Actions Static Analysis
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/**', '**/action.yml']
+  pull_request:
+    paths: ['.github/**', '**/action.yml']
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        shell: bash
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+        run: |
+          mkdir -p "$RUNNER_TEMP/actionlint/bin"
+          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xzf - -C "$RUNNER_TEMP/actionlint/bin" actionlint
+
+      - id: actionlint
+        name: Run actionlint
+        continue-on-error: true
+        shell: bash
+        # actionlint 1.7.12 does not yet recognize GitHub's self-repository syntax.
+        run: |
+          "$RUNNER_TEMP/actionlint/bin/actionlint" \
+            -ignore 'specifying action .*restore-unity-nuget.* in invalid format because ref is missing\.'
+
+      - name: Install ghalint
+        shell: bash
+        env:
+          GHALINT_VERSION: 1.6.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/ghalint/bin"
+          curl -sSfL "https://github.com/suzuki-shunsuke/ghalint/releases/download/v${GHALINT_VERSION}/ghalint_${GHALINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xzf - -C "$RUNNER_TEMP/ghalint/bin" ghalint
+
+      - id: ghalint
+        name: Run ghalint
+        continue-on-error: true
+        shell: bash
+        run: '"$RUNNER_TEMP/ghalint/bin/ghalint" run'
+
+      - id: zizmor
+        name: Run zizmor
+        continue-on-error: true
+        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        with:
+          advanced-security: false
+          annotations: true
+
+      - id: ghasec
+        name: Run ghasec
+        continue-on-error: true
+        uses: koki-develop/ghasec-action@2810775d2a300cb3fd9583c36c05b5ee3310c5b8 # v1.1.1
+        with:
+          github-token: ${{ github.token }}
+
+      - name: Check analysis results
+        shell: bash
+        env:
+          ACTIONLINT_OUTCOME: ${{ steps.actionlint.outcome }}
+          GHALINT_OUTCOME: ${{ steps.ghalint.outcome }}
+          ZIZMOR_OUTCOME: ${{ steps.zizmor.outcome }}
+          GHASEC_OUTCOME: ${{ steps.ghasec.outcome }}
+        run: |
+          failed=0
+          for tool in ACTIONLINT GHALINT ZIZMOR GHASEC; do
+            variable="${tool}_OUTCOME"
+            if [ "${!variable}" != "success" ]; then
+              echo "::error::$tool did not succeed: ${!variable}"
+              failed=1
+            fi
+          done
+          exit "$failed"

@@ -1,0 +1,36 @@
+name: Unity Meta Check
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/GameTemplate.Unity.Unity/**', '.gitignore', '.github/workflows/unity-meta-check.yml']
+  pull_request:
+    paths: ['src/GameTemplate.Unity.Unity/**', '.gitignore', '.github/workflows/unity-meta-check.yml']
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  unity-meta-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Unity meta files
+        uses: DeNA/unity-meta-check@8c358bbb96805eec6f0610b510677111fa97deb4 # v4.0.1
+        with:
+          target_path: src/GameTemplate.Unity.Unity
+          log_level: ERROR
+          ignore_submodules_and_nested: true
+          enable_pr_comment: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+          pr_comment_lang: ja
+          pr_comment_send_success: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

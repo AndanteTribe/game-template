@@ -1,0 +1,5 @@
+rules:
+  dependabot-cooldown:
+    ignore:
+      # Rely on GitHub's built-in 3-day cooldown for version updates.
+      - dependabot.yml

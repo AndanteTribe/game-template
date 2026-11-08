@@ -1,0 +1,107 @@
+name: Unity Build
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Windows App
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        shell: bash
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/game-ci/docker/6d227be686f06b15d73b3773a44e2926b96a3f7d/.github/workflows/scripts/free_disk_space.sh -o "$RUNNER_TEMP/free_disk_space.sh"
+          chmod +x "$RUNNER_TEMP/free_disk_space.sh"
+          "$RUNNER_TEMP/free_disk_space.sh"
+          rm -f "$RUNNER_TEMP/free_disk_space.sh"
+
+      - name: Cache Docker image
+        id: docker-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/unity-docker-image.tar
+          key: unity-docker-v1-${{ runner.os }}-${{ runner.arch }}-StandaloneWindows64-${{ hashFiles('src/GameTemplate.Unity.Unity/ProjectSettings/ProjectVersion.txt', '.github/workflows/unity-build.yml') }}
+
+      - name: Load cached Docker image
+        if: steps.docker-cache.outputs.cache-hit == 'true'
+        shell: bash
+        env:
+          IMAGE_ARCHIVE: ${{ runner.temp }}/unity-docker-image.tar
+        run: |
+          docker load --input "$IMAGE_ARCHIVE"
+          rm -f -- "$IMAGE_ARCHIVE"
+
+      - name: Restore Unity cache
+        id: unity-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            src/GameTemplate.Unity.Unity/Library/*
+            !src/GameTemplate.Unity.Unity/Library/burst.pid
+            !src/GameTemplate.Unity.Unity/Library/ilpp.pid
+            src/GameTemplate.Unity.Unity/Packages/nuget-packages/InstalledPackages
+            src/GameTemplate.Unity.Unity/Packages/nuget-packages/InstalledPackages.meta
+          key: unity-v1-${{ runner.os }}-${{ runner.arch }}-StandaloneWindows64-${{ hashFiles('src/GameTemplate.Unity.Unity/ProjectSettings/ProjectVersion.txt', '.github/actions/restore-unity-nuget/action.yml') }}-${{ hashFiles('src/GameTemplate.Unity.Unity/Assets/**', 'src/GameTemplate.Unity.Unity/Packages/**', 'src/GameTemplate.Unity.Unity/ProjectSettings/**', 'src/GameTemplate.Unity.Unity/Global.props') }}
+          restore-keys: |
+            unity-v1-${{ runner.os }}-${{ runner.arch }}-StandaloneWindows64-${{ hashFiles('src/GameTemplate.Unity.Unity/ProjectSettings/ProjectVersion.txt', '.github/actions/restore-unity-nuget/action.yml') }}-
+
+      - name: Restore Unity NuGet packages
+        if: steps.unity-cache.outputs.cache-hit != 'true'
+        uses: $/.github/actions/restore-unity-nuget
+        with:
+          project-path: src/GameTemplate.Unity.Unity
+
+      - name: Build Windows app
+        uses: game-ci/unity-builder@eb1b9fba120c6e62c9fb7a7a81d6c107ce004c45 # v6.0.0
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # For serial-based Unity Pro activation, replace UNITY_LICENSE with:
+          # UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: StandaloneWindows64
+          unityVersion: auto
+          projectPath: src/GameTemplate.Unity.Unity
+          buildsPath: builds
+          versioning: None
+
+      - name: Export Docker image after build
+        if: steps.docker-cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          IMAGE_ARCHIVE: ${{ runner.temp }}/unity-docker-image.tar
+        run: |
+          images=$(docker image ls --filter 'reference=unityci/editor:*' --format '{{.Repository}}:{{.Tag}}')
+          if [ -z "$images" ]; then
+            echo '::error::No Unity Editor image found after build.'
+            exit 1
+          fi
+          mapfile -t image_refs <<< "$images"
+          docker save --output "$IMAGE_ARCHIVE" "${image_refs[@]}"
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: builds-StandaloneWindows64
+          path: builds/StandaloneWindows64
+          if-no-files-found: error
+          retention-days: 7
