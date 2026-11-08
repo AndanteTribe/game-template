@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>AndanteTribe.GameTemplate.Unity</PackageId>
+    <PackageVersion>0.1.0</PackageVersion>
+    <Authors>AndanteTribe</Authors>
+    <Copyright>© AndanteTribe</Copyright>
+    <Description>A Unity game development template based on DDD and Layered Architecture.</Description>
+    <PackageProjectUrl>https://github.com/AndanteTribe/game-template-unity</PackageProjectUrl>
+    <RepositoryUrl>$(PackageProjectUrl)</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="content/**/*"
+             Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/src/*.Unity/**;content/src/.unity-template-*/**;content/tools/*/unity-project.created"
+             Pack="true" PackagePath="content" />
+    <Content Include="../../.editorconfig;../../.gitattributes;../../.gitignore"
+             Pack="true" PackagePath="content/" />
+  </ItemGroup>
+</Project>
