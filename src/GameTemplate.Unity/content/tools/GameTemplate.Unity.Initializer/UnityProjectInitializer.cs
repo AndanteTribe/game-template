@@ -105,9 +105,9 @@ internal static class UnityProjectInitializer
             static string GetLockPath(ReadOnlySpan<char> lockKey)
             {
                 var keyBytes = (Span<byte>)stackalloc byte[Encoding.UTF8.GetByteCount(lockKey)];
-                Encoding.UTF8.GetBytes(lockKey, keyBytes);
+                _ = Encoding.UTF8.GetBytes(lockKey, keyBytes);
                 var hash = (Span<byte>)stackalloc byte[SHA256.HashSizeInBytes];
-                SHA256.HashData(keyBytes, hash);
+                _ = SHA256.HashData(keyBytes, hash);
                 const string prefix = "unity-template-";
                 const string suffix = ".lock";
                 var fileName = (Span<char>)stackalloc char[prefix.Length + SHA256.HashSizeInBytes * 2 + suffix.Length];
@@ -164,7 +164,7 @@ internal static class UnityProjectInitializer
     private static async Task<string> GetTemplateArchiveAsync(HttpClient client, string templateVersion, string checksum, Uri downloadUri)
     {
         var cachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameTemplate.Unity", "UnityTemplates");
-        Directory.CreateDirectory(cachePath);
+        _ = Directory.CreateDirectory(cachePath);
         var archiveName = PackageId + "-" + templateVersion + ".tgz";
         var archivePath = Path.Combine(cachePath, archiveName);
         if (!await HasChecksumAsync(archivePath, checksum))
@@ -175,7 +175,7 @@ internal static class UnityProjectInitializer
                 Console.WriteLine("Downloading " + archiveName + "...");
                 using (var response = await client.GetAsync(downloadUri, HttpCompletionOption.ResponseHeadersRead))
                 {
-                    response.EnsureSuccessStatusCode();
+                    _ = response.EnsureSuccessStatusCode();
                     await using var destination = File.Create(downloadPath);
                     await response.Content.CopyToAsync(destination);
                 }
@@ -195,7 +195,7 @@ internal static class UnityProjectInitializer
 
     private static async Task CreateProjectAsync(string archivePath, string projectPath)
     {
-        Directory.CreateDirectory(projectPath);
+        _ = Directory.CreateDirectory(projectPath);
         Console.WriteLine("Extracting project files (no Unity Editor startup)...");
         await ExtractProjectAsync(archivePath, projectPath);
         foreach (var requiredPath in (ReadOnlySpan<string>)["Assets", "Packages/manifest.json", "ProjectSettings/ProjectSettings.asset"])
@@ -258,11 +258,11 @@ internal static class UnityProjectInitializer
                 switch (entry.EntryType)
                 {
                     case TarEntryType.Directory:
-                        Directory.CreateDirectory(path);
+                        _ = Directory.CreateDirectory(path);
                         break;
                     case TarEntryType.RegularFile:
                     case TarEntryType.V7RegularFile:
-                        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                        _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                         await entry.ExtractToFileAsync(path, overwrite: true);
                         break;
                     default:
