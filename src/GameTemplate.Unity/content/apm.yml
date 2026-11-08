@@ -1,0 +1,8 @@
+name: GameTemplate.Unity
+version: 1.0.0
+targets: [agent-skills]
+dependencies:
+  apm:
+    # Track all official Unity skills, including newly added skills.
+    # Dependabot updates the pinned commit in apm.lock.yaml.
+    - Unity-Technologies/skills#main
