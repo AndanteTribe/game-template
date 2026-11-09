@@ -1,0 +1,50 @@
+name: Deploy build to itch.io
+description: Upload a build directory to itch.io using butler.
+
+inputs:
+  build-path:
+    description: Path to the build directory.
+    required: true
+  game:
+    description: itch.io game in owner/game format.
+    required: true
+  channel:
+    description: itch.io channel name.
+    required: true
+  api-key:
+    description: itch.io API key.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install butler
+      id: butler
+      shell: bash
+      run: |
+        set -euo pipefail
+        temp_dir=$(mktemp -d "$RUNNER_TEMP/butler.XXXXXXXX")
+        echo "directory=$temp_dir" >> "$GITHUB_OUTPUT"
+        curl -fsSL --proto '=https' --proto-redir '=https' \
+          https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
+          -o "$temp_dir/butler.zip"
+        unzip -q "$temp_dir/butler.zip" -d "$temp_dir"
+        chmod +x "$temp_dir/butler"
+        "$temp_dir/butler" -V
+
+    - name: Upload build
+      shell: bash
+      env:
+        BUTLER_API_KEY: ${{ inputs.api-key }}
+        BUTLER_DIRECTORY: ${{ steps.butler.outputs.directory }}
+        BUILD_PATH: ${{ inputs.build-path }}
+        ITCH_GAME: ${{ inputs.game }}
+        ITCH_CHANNEL: ${{ inputs.channel }}
+      run: '"$BUTLER_DIRECTORY/butler" push "$(realpath -- "$BUILD_PATH")" "$ITCH_GAME:$ITCH_CHANNEL"'
+
+    - name: Cleanup butler
+      if: ${{ always() && steps.butler.outputs.directory != '' }}
+      shell: bash
+      env:
+        BUTLER_DIRECTORY: ${{ steps.butler.outputs.directory }}
+      run: rm -rf -- "$BUTLER_DIRECTORY"

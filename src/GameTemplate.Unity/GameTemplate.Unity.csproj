@@ -20,7 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="content/**/*"
-             Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/src/*.Unity/**;content/src/.unity-template-*/**;content/tools/*/unity-project.created"
+             Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/apm_modules/**;content/.agents/skills/**;content/src/*.Unity/**;content/src/.unity-template-*/**;content/tools/*/unity-project.created"
              Pack="true" PackagePath="content" />
     <Content Include="content/src/GameTemplate.Unity.Unity/.gitignore"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />
@@ -33,6 +33,8 @@
     <Content Include="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/**/*"
              Exclude="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/*.dll"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.resources/**/*"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.resources/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts.meta"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests.meta"

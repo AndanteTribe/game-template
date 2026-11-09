@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  - package-ecosystem: apm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      unity-skills:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/restore-unity-nuget
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: nuget
+    directories:
+      - /src/GameTemplate.Unity.Analyzer
+      - /src/GameTemplate.Unity.Application
+      - /src/GameTemplate.Unity.Domain
+      - /src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared
+      - /tests/GameTemplate.Unity.Tests.Shared
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Keep compatibility with the Roslyn version bundled with Unity.
+      - dependency-name: 'Microsoft.CodeAnalysis*'
+      - dependency-name: NUnit
+        update-types: ['version-update:semver-major']
+    groups:
+      nuget:
+        patterns: ['*']

@@ -1,0 +1,20 @@
+name: Restore Unity NuGet packages
+description: Restore NuGetForUnity packages using the .NET 9 SDK.
+
+inputs:
+  project-path:
+    description: Path to the Unity project relative to the repository root.
+    required: true
+
+runs:
+  using: docker
+  image: docker://mcr.microsoft.com/dotnet/sdk:9.0@sha256:01fabc4758d1d74e39eda700c8463dae6241a61481f973683692ddcb59a5eeb7
+  env:
+    UNITY_PROJECT_PATH: ${{ inputs.project-path }}
+  args:
+    - /bin/sh
+    - -eu
+    - -c
+    - |
+      dotnet tool install NuGetForUnity.Cli --version 4.5.0 --tool-path /tmp/nugetforunity
+      /tmp/nugetforunity/nugetforunity restore "$UNITY_PROJECT_PATH"
