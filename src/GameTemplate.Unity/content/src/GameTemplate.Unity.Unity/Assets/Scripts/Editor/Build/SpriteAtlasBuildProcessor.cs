@@ -6,14 +6,14 @@ using UnityEditor.U2D;
 namespace GameTemplate.Unity.Editor.Build;
 
 /// <summary>
-/// SpriteAtlasのInclude in BuildをAddressablesなどの事前処理後に無効化する.
-/// Include in Buildは開発用に有効化しているが、そのままだとPlayerに直接同梱されてしまう.
+/// Disables SpriteAtlas Include in Build after preprocessing steps such as Addressables.
+/// Include in Build is enabled for development, but leaving it enabled bundles atlases directly into the Player.
 /// </summary>
 internal sealed class SpriteAtlasBuildProcessor : IPreprocessBuildWithContext, IPostprocessBuildWithContext
 {
     private const string AtlasRoot = "Packages/com.defaultcompany.gametemplate.unity.resources/Contents/SpriteAtlases";
 
-    // Addressablesなどの事前処理を終えてから、Playerへの直接同梱を無効化する.
+    // Disable direct inclusion in the Player after preprocessing steps such as Addressables.
     public int callbackOrder => int.MaxValue;
 
     public void OnPreprocessBuild(BuildCallbackContext context)
@@ -26,7 +26,7 @@ internal sealed class SpriteAtlasBuildProcessor : IPreprocessBuildWithContext, I
 
     public void OnPostprocessBuild(BuildCallbackContext context)
     {
-        // Context版は失敗・キャンセル時にも呼ばれるため、終了前に同期的に復元する.
+        // The context callback also runs on failure or cancellation, so restore synchronously before returning.
         if (context.IsPlayerBuild)
         {
             SetIncludeInBuild(true);
@@ -50,7 +50,7 @@ internal sealed class SpriteAtlasBuildProcessor : IPreprocessBuildWithContext, I
             }
             catch (Exception exception)
             {
-                throw new BuildFailedException($"SpriteAtlasのInclude in Buildを{enabled}に変更できませんでした: {path}.\n{exception}");
+                throw new BuildFailedException($"Failed to set SpriteAtlas Include in Build to {enabled}: {path}.\n{exception}");
             }
         }
     }

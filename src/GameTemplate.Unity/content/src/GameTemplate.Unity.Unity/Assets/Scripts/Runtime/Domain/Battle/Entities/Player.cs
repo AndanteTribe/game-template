@@ -13,7 +13,7 @@ public sealed class Player(PlayerId id, string name, int maxHp) : IEquatable<Pla
     public readonly string Name = name;
 
     public int MaxHp { get; internal set; } =
-        maxHp > 0 ? maxHp : throw new ArgumentOutOfRangeException(nameof(maxHp), maxHp, "最大HPは1以上を指定してください。");
+        maxHp > 0 ? maxHp : throw new ArgumentOutOfRangeException(nameof(maxHp), maxHp, "Maximum HP must be at least 1.");
 
     public int CurrentHp { get; internal set; } = maxHp;
 

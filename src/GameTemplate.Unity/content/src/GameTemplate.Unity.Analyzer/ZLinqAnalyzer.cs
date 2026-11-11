@@ -16,8 +16,8 @@ namespace GameTemplate.Unity.Analyzer;
 public sealed class ZLinqAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor s_rule = new(
-        "ZLINQ001", "System.Linq の代わりに ZLinq を使用する",
-        "System.Linq の '{0}' は使用できません。ZLinq を使用してください",
+        "ZLINQ001", "Use ZLinq instead of System.Linq",
+        "'{0}' from System.Linq is not allowed. Use ZLinq instead.",
         "Performance", DiagnosticSeverity.Error, isEnabledByDefault: false);
 
     /// <inheritdoc />

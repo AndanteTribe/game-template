@@ -5,7 +5,7 @@ using UnityExtensions;
 namespace GameTemplate.Unity.Editor.Menus;
 
 /// <summary>
-/// Hierarchyのパスやツリーをコピーするメニューを提供します。
+/// Provides menu items for copying Hierarchy paths and trees.
 /// </summary>
 public static class HierarchyMenu
 {
