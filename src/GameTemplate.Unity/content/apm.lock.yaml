@@ -1,13 +1,13 @@
 lockfile_version: '1'
-apm_version: 0.35.0
+apm_version: 0.34.0
 dependencies:
 - repo_url: unity-technologies/skills
   materialization_repo_url: Unity-Technologies/skills
   name: skills
   host: github.com
-  resolved_commit: 60f95e6d4beaeacf4dfdff7829ec9b35008a0be0
+  resolved_commit: e5956e7e34a125982550de15a9e87f8e66af7d86
   resolved_ref: main
   version: unknown
   package_type: skill_bundle
-  content_hash: sha256:4e1838459ba39f9acc06abb1b87162af0c29934722117aa0a17ef91104e3f1a1
+  content_hash: sha256:115a8fcbe5739eae1f9f56e26abb4222ea37a90f427849a88eed933d36366ce0
 deployments: []
