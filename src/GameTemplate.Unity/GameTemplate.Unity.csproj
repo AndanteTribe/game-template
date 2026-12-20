@@ -19,8 +19,9 @@
     <NoDefaultExcludes>true</NoDefaultExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="UnityProject.targets" Pack="true" PackagePath="content/Directory.Solution.targets" />
     <Content Include="content/**/*"
-             Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/apm_modules/**;content/.agents/skills/**;content/src/*.Unity/**;content/src/.unity-template-*/**;content/tools/*/unity-project.created"
+             Exclude="content/**/bin/**;content/**/obj/**;content/**/.git/**;content/**/.vs/**;content/**/.idea/**;content/apm_modules/**;content/.agents/skills/**;content/src/*.Unity/**;content/src/.unity-template-*/**"
              Pack="true" PackagePath="content" />
     <Content Include="content/src/GameTemplate.Unity.Unity/.gitignore"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />

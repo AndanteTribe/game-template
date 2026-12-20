@@ -1,8 +1,5 @@
 <Project>
   <!-- Authoring only: this file is outside content/ and is not packaged. -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'GameTemplate.Unity.Initializer'">
-    <SkipUnityInitialization>true</SkipUnityInitialization>
-  </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'GameTemplate.Unity.Analyzer'">
     <SkipUnityAnalyzerInitialization>true</SkipUnityAnalyzerInitialization>
   </PropertyGroup>

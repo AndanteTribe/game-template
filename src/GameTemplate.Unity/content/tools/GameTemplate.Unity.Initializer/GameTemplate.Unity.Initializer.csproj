@@ -10,5 +10,4 @@
   <ItemGroup>
     <PackageReference Include="NuGet.Versioning" Version="8.0.1" />
   </ItemGroup>
-  <Import Project="UnityProject.targets" />
 </Project>

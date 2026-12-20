@@ -24,8 +24,7 @@
             "apm_modules/**",
             ".agents/skills/**",
             "src/.unity-template-*/**",
-            "src/GameTemplate.Unity.Unity/Packages/.gitignore",
-            "tools/*/unity-project.created"
+            "src/GameTemplate.Unity.Unity/Packages/.gitignore"
           ]
         }
       ]
