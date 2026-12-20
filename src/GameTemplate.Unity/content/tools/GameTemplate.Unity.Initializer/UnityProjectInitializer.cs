@@ -20,37 +20,24 @@ internal static class UnityProjectInitializer
     public static async Task RunAsync()
     {
         var initializerPath = GetInitializerPath();
-        var (projectPath, markerPath, fileLock, alreadyCreated) = await PrepareInitializationAsync(initializerPath);
+        var (projectPath, fileLock) = await PrepareInitializationAsync(initializerPath);
         using var initializationLock = fileLock;
-        if (alreadyCreated)
-        {
-            return;
-        }
 
         using var client = new HttpClient();
         client.Timeout = TimeSpan.FromMinutes(10);
         var (templateVersion, checksum, downloadUri) = await SelectTemplateAsync(client);
         var archivePath = await GetTemplateArchiveAsync(client, templateVersion, checksum, downloadUri);
 
-        var projectCreated = false;
-        try
-        {
-            await CreateProjectAsync(archivePath, projectPath);
-            await Task.WhenAll(
-                UnityPackageInitializer.InitializeAsync(projectPath),
-                ResourcesInitializer.InitializeAsync(projectPath));
-            projectCreated = true;
-        }
-        finally
-        {
-            await FinishInitializationAsync(initializerPath, projectPath, markerPath, projectCreated);
-        }
-
+        await CreateProjectAsync(archivePath, projectPath);
+        await Task.WhenAll(
+            UnityPackageInitializer.InitializeAsync(projectPath),
+            ResourcesInitializer.InitializeAsync(projectPath));
+        Console.WriteLine("Unity project files created: " + projectPath + " (import/compilation deferred until first Editor launch)");
     }
 
     private static string GetInitializerPath([CallerFilePath] string sourcePath = "") => Path.GetDirectoryName(sourcePath)!;
 
-    private static async ValueTask<(string ProjectPath, string MarkerPath, FileStream Lock, bool AlreadyCreated)> PrepareInitializationAsync(string initializerPath)
+    private static async ValueTask<(string ProjectPath, FileStream Lock)> PrepareInitializationAsync(string initializerPath)
     {
         var (rootPath, lockPath) = GetInitializationPaths(initializerPath);
         // File locks also work across processes on macOS/Linux. Keep the lock file to avoid unlink races.
@@ -71,17 +58,11 @@ internal static class UnityProjectInitializer
         try
         {
             var projectPath = Path.Join(rootPath.Span, "src", ProjectName);
-            var markerPath = Path.Combine(initializerPath, "unity-project.created");
-            if (File.Exists(markerPath))
-            {
-                Console.WriteLine("Unity project already created: " + projectPath);
-                return (projectPath, markerPath, initializationLock, AlreadyCreated: true);
-            }
             if (File.Exists(projectPath))
             {
-                throw new IOException("Unity project directory already exists: " + projectPath);
+                throw new IOException("A file already exists at the Unity project path: " + projectPath);
             }
-            return (projectPath, markerPath, initializationLock, AlreadyCreated: false);
+            return (projectPath, initializationLock);
         }
         catch
         {
@@ -304,17 +285,6 @@ internal static class UnityProjectInitializer
         var start = match + prefix.Length;
         var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
         return start..(end < 0 ? yaml.Length : start + end);
-    }
-
-    private static async Task FinishInitializationAsync(string initializerPath, string projectPath, string markerPath, bool projectCreated)
-    {
-        if (!projectCreated)
-        {
-            return;
-        }
-        await File.WriteAllBytesAsync(markerPath, []);
-        Console.WriteLine("Unity project files created: " + projectPath + " (import/compilation deferred until first Editor launch)");
-        Console.WriteLine("Initializer is no longer needed. See tools/" + Path.GetFileName(initializerPath) + "/README.md for removal instructions.");
     }
 
     private static async Task<bool> HasChecksumAsync(string path, string expected)

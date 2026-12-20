@@ -1,0 +1,14 @@
+<Project>
+  <!-- Pack only into generated solutions, never run in the template source. -->
+  <PropertyGroup>
+    <UnitySetupDirectory>$(MSBuildThisFileDirectory)tools/GameTemplate.Unity.Initializer/</UnitySetupDirectory>
+    <UnitySetupProject>$(UnitySetupDirectory)GameTemplate.Unity.Initializer.csproj</UnitySetupProject>
+  </PropertyGroup>
+  <Target Name="CreateUnityProjectIfMissing"
+          BeforeTargets="Restore"
+          Condition="'$(MSBuildThisFile)' == 'Directory.Solution.targets' And '$(SkipUnityInitialization)' != 'true' And Exists('$(UnitySetupProject)')">
+    <Delete Files="$(MSBuildThisFileFullPath)" />
+    <Message Importance="high" Text="Extracting Unity Universal 3D project files (no Editor startup)..." />
+    <Exec Command="dotnet run --project &quot;$(UnitySetupProject)&quot;" WorkingDirectory="$(UnitySetupDirectory)" />
+  </Target>
+</Project>
