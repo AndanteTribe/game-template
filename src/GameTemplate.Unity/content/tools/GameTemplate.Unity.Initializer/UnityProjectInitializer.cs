@@ -60,7 +60,7 @@ internal static class UnityProjectInitializer
             var projectPath = Path.Join(rootPath.Span, "src", ProjectName);
             if (File.Exists(projectPath))
             {
-                throw new IOException("Unity project directory already exists: " + projectPath);
+                throw new IOException("A file already exists at the Unity project path: " + projectPath);
             }
             return (projectPath, initializationLock);
         }

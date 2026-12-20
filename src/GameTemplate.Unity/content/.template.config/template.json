@@ -117,7 +117,7 @@
       "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
       "continueOnError": false,
       "manualInstructions": [
-        { "text": "Run dotnet restore from the solution directory to initialize the Unity project." }
+        { "text": "If initialization fails, run 'dotnet run --project tools/<name>.Initializer' (may overwrite files)." }
       ]
     }
   ],
