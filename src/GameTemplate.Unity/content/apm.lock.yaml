@@ -5,9 +5,9 @@ dependencies:
   materialization_repo_url: Unity-Technologies/skills
   name: skills
   host: github.com
-  resolved_commit: 47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3
+  resolved_commit: e1193de643289528359b5a59369f51e9ec9e2db5
   resolved_ref: main
   version: unknown
   package_type: skill_bundle
-  content_hash: sha256:1c98de0bcfa3ca4f025416d1cc46a2012fafadb97f9a6ca8b0159928871db934
+  content_hash: sha256:70cca74a594405a73902f9fb43970d611c5b9c77e9f04fb9a4918af5f47e39cf
 deployments: []
