@@ -8,7 +8,7 @@
           BeforeTargets="Restore"
           Condition="'$(MSBuildThisFile)' == 'Directory.Solution.targets' And '$(SkipUnityInitialization)' != 'true' And Exists('$(UnitySetupProject)')">
     <Delete Files="$(MSBuildThisFileFullPath)" />
-    <Message Importance="high" Text="Extracting Unity Universal 3D project files (no Editor startup)..." />
+    <Message Importance="high" Text="Extracting AndanteTribe Standard project files (no Editor startup)..." />
     <Exec Command="dotnet run --project &quot;$(UnitySetupProject)&quot;" WorkingDirectory="$(UnitySetupDirectory)" />
   </Target>
 </Project>

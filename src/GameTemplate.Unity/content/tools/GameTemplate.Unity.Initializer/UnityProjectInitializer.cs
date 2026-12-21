@@ -13,7 +13,6 @@ internal static class UnityProjectInitializer
 {
     private const string SolutionName = "GameTemplate.Unity";
     private const string EditorVersion = "UNITY_EDITOR_VERSION_PLACEHOLDER";
-    private const string PackageId = "com.unity.template.urp-blank";
     private const string CompanyName = "DefaultCompany";
     private const string ProjectName = SolutionName + ".Unity";
 
@@ -25,10 +24,14 @@ internal static class UnityProjectInitializer
 
         using var client = new HttpClient();
         client.Timeout = TimeSpan.FromMinutes(10);
-        var (templateVersion, checksum, downloadUri) = await SelectTemplateAsync(client);
-        var archivePath = await GetTemplateArchiveAsync(client, templateVersion, checksum, downloadUri);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("game-template-unity");
+        var templateVersion = await SelectTemplateAsync(client, EditorVersion);
+        var archiveName = $"jp.andantetribe.template.standard-{templateVersion}.tgz";
+        var url = $"https://github.com/AndanteTribe/Standard.Template.Unity/releases/download/{templateVersion}/{archiveName}";
+        Console.WriteLine($"Downloading {archiveName} for Unity {EditorVersion}...");
+        var archive = await client.GetByteArrayAsync(url);
 
-        await CreateProjectAsync(archivePath, projectPath);
+        await CreateProjectAsync(archive, projectPath);
         await Task.WhenAll(
             UnityPackageInitializer.InitializeAsync(projectPath),
             ResourcesInitializer.InitializeAsync(projectPath));
@@ -102,85 +105,36 @@ internal static class UnityProjectInitializer
         }
     }
 
-    private static async Task<(string Version, string Checksum, Uri DownloadUri)> SelectTemplateAsync(HttpClient client)
+    private static async Task<string> SelectTemplateAsync(HttpClient client, string editorVersion)
     {
-        var versionText = EditorVersion.AsSpan();
-        var editorVersion = Version.Parse(versionText[..versionText.IndexOfAny("abfp")]);
-        Console.WriteLine("Finding the latest Universal 3D template for Unity " + editorVersion + "...");
-
-        var registryResponse = await client.GetFromJsonAsync<TemplateRegistryResponse>(
-            $"https://packages.unity.com/{PackageId}", InitializerJsonContext.Default.Options)
-                     ?? throw new InvalidDataException("Unity template registry returned a null response.");
-
-        var (selectedVersion, selectedTemplate) = FindLatestTemplate(registryResponse.Versions, editorVersion);
-        var distribution = selectedTemplate.Dist
-            ?? throw new InvalidDataException($"Unity template {selectedVersion} is missing distribution metadata.");
-        var checksum = distribution.Shasum;
-        var downloadUri = distribution.Tarball;
-        if (downloadUri.Scheme != Uri.UriSchemeHttps)
+        var text = editorVersion.AsSpan();
+        var suffix = text.IndexOfAny("abfp");
+        if (!Version.TryParse(suffix < 0 ? text : text[..suffix], out var version))
         {
-            throw new InvalidOperationException("The template download URL must use HTTPS.");
+            throw new ArgumentException($"Invalid Unity Editor version: {editorVersion}.");
         }
-        Console.WriteLine("Using Universal 3D template " + selectedVersion + " for Unity " + EditorVersion + ".");
-        return (selectedVersion, checksum, downloadUri);
 
-        static (string Version, TemplateVersion Template) FindLatestTemplate(Dictionary<string, TemplateVersion> versions, Version editorVersion)
+        if (version < new Version(6000, 7))
         {
-            (string Version, TemplateVersion Template)? latest = null;
-            foreach (var (version, template) in versions)
-            {
-                if (template.Unity is { } minimumUnity && minimumUnity > editorVersion)
-                {
-                    continue;
-                }
-
-                if (latest is null || TemplateVersionComparer.Compare(version, latest.Value.Version) > 0)
-                {
-                    latest = (version, template);
-                }
-            }
-
-            return latest ?? throw new InvalidOperationException($"No compatible Universal 3D template found for Unity {editorVersion}.");
+            throw new NotSupportedException($"No Standard.Template.Unity release configured for Unity {editorVersion}.");
         }
+
+        // Select the last compatible tag here once newer releases require a newer Editor.
+        var release = await client.GetFromJsonAsync(
+            "https://api.github.com/repos/AndanteTribe/Standard.Template.Unity/releases/latest",
+            InitializerJsonContext.Default.GitHubRelease);
+        if (string.IsNullOrWhiteSpace(release?.TagName))
+        {
+            throw new InvalidDataException("Standard.Template.Unity release is missing its tag.");
+        }
+        return release.TagName;
     }
 
-    private static async Task<string> GetTemplateArchiveAsync(HttpClient client, string templateVersion, string checksum, Uri downloadUri)
-    {
-        var cachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameTemplate.Unity", "UnityTemplates");
-        _ = Directory.CreateDirectory(cachePath);
-        var archiveName = PackageId + "-" + templateVersion + ".tgz";
-        var archivePath = Path.Combine(cachePath, archiveName);
-        if (!await HasChecksumAsync(archivePath, checksum))
-        {
-            var downloadPath = archivePath + "." + Guid.NewGuid().ToString("N") + ".download";
-            try
-            {
-                Console.WriteLine("Downloading " + archiveName + "...");
-                using (var response = await client.GetAsync(downloadUri, HttpCompletionOption.ResponseHeadersRead))
-                {
-                    _ = response.EnsureSuccessStatusCode();
-                    await using var destination = File.Create(downloadPath);
-                    await response.Content.CopyToAsync(destination);
-                }
-                if (!await HasChecksumAsync(downloadPath, checksum))
-                {
-                    throw new InvalidDataException("Unity template archive checksum mismatch.");
-                }
-                File.Move(downloadPath, archivePath, overwrite: true);
-            }
-            finally
-            {
-                File.Delete(downloadPath);
-            }
-        }
-        return archivePath;
-    }
-
-    private static async Task CreateProjectAsync(string archivePath, string projectPath)
+    private static async Task CreateProjectAsync(byte[] archive, string projectPath)
     {
         _ = Directory.CreateDirectory(projectPath);
         Console.WriteLine("Extracting project files (no Unity Editor startup)...");
-        await ExtractProjectAsync(archivePath, projectPath);
+        await ExtractProjectAsync(archive, projectPath);
         foreach (var requiredPath in (ReadOnlySpan<string>)["Assets", "Packages/manifest.json", "ProjectSettings/ProjectSettings.asset"])
         {
             var path = Path.Combine(projectPath, requiredPath);
@@ -215,11 +169,11 @@ internal static class UnityProjectInitializer
 
         }
 
-        static async Task ExtractProjectAsync(string archivePath, string destinationPath)
+        static async Task ExtractProjectAsync(byte[] archive, string destinationPath)
         {
             const string prefixPath = "package/ProjectData~/";
-            await using var file = File.OpenRead(archivePath);
-            await using var gzip = new GZipStream(file, CompressionMode.Decompress);
+            using var stream = new MemoryStream(archive, writable: false);
+            await using var gzip = new GZipStream(stream, CompressionMode.Decompress);
             using var reader = new TarReader(gzip);
             var rootPath = Path.GetFullPath(destinationPath) + Path.DirectorySeparatorChar;
             while (await reader.GetNextEntryAsync() is { } entry)
@@ -286,19 +240,4 @@ internal static class UnityProjectInitializer
         var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
         return start..(end < 0 ? yaml.Length : start + end);
     }
-
-    private static async Task<bool> HasChecksumAsync(string path, string expected)
-    {
-        if (!File.Exists(path))
-        {
-            return false;
-        }
-        await using var stream = File.OpenRead(path);
-        // Unity's registry supplies SHA-1 for archive integrity (not as a trust signature).
-        var hash = await SHA1.HashDataAsync(stream);
-        var actual = (Span<char>)stackalloc char[SHA1.HashSizeInBytes * 2];
-        _ = Convert.TryToHexString(hash, actual, out _);
-        return actual.Equals(expected.AsSpan(), StringComparison.OrdinalIgnoreCase);
-    }
-
 }

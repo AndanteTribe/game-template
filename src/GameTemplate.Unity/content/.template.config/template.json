@@ -113,7 +113,7 @@
   },
   "postActions": [
     {
-      "description": "Restore the .NET solution and initialize its Unity Universal 3D project.",
+      "description": "Restore the .NET solution and initialize Unity from AndanteTribe Standard.",
       "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
       "continueOnError": false,
       "manualInstructions": [
