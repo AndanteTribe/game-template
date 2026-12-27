@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
@@ -5,7 +6,7 @@ using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
+using VYaml.Parser;
 
 namespace GameTemplate.Unity.Initializer;
 
@@ -13,8 +14,11 @@ internal static class UnityProjectInitializer
 {
     private const string SolutionName = "GameTemplate.Unity";
     private const string EditorVersion = "UNITY_EDITOR_VERSION_PLACEHOLDER";
-    private const string CompanyName = "DefaultCompany";
     private const string ProjectName = SolutionName + ".Unity";
+
+    private static ReadOnlySpan<byte> CompanyNameBytes => "\"DefaultCompany\""u8;
+    private static ReadOnlySpan<byte> ProjectNameBytes => "\"GameTemplate.Unity.Unity\""u8;
+    private static ReadOnlySpan<byte> ProjectGuidBytes => "UNITY_PRODUCT_GUID_PLACEHOLDER"u8;
 
     public static async Task RunAsync()
     {
@@ -26,10 +30,13 @@ internal static class UnityProjectInitializer
         client.Timeout = TimeSpan.FromMinutes(10);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("game-template-unity");
         var templateVersion = await SelectTemplateAsync(client, EditorVersion);
-        var archiveName = $"jp.andantetribe.template.standard-{templateVersion}.tgz";
-        var url = $"https://github.com/AndanteTribe/Standard.Template.Unity/releases/download/{templateVersion}/{archiveName}";
+        var archiveName = (Span<char>)stackalloc char[38+templateVersion.Length];
+        "jp.andantetribe.template.standard-".CopyTo(archiveName);
+        templateVersion.CopyTo(archiveName[34..]);
+        ".tgz".CopyTo(archiveName[(34 + templateVersion.Length)..]);
         Console.WriteLine($"Downloading {archiveName} for Unity {EditorVersion}...");
-        var archive = await client.GetByteArrayAsync(url);
+        var archive = await client.GetByteArrayAsync(
+            $"https://github.com/AndanteTribe/Standard.Template.Unity/releases/download/{templateVersion}/{archiveName}");
 
         await CreateProjectAsync(archive, projectPath);
         await Task.WhenAll(
@@ -155,18 +162,52 @@ internal static class UnityProjectInitializer
             var playerSettingsPath = Path.Combine(projectPath, "ProjectSettings", "ProjectSettings.asset");
             var yaml = await File.ReadAllBytesAsync(playerSettingsPath);
 
-            var productRange = FindValueRange(yaml, "  productName: "u8);
-            var companyRange = FindValueRange(yaml, "  companyName: "u8);
-            var (first, firstValue, second, secondValue) = productRange.Start.Value < companyRange.Start.Value
-                ? (productRange, ProjectName, companyRange, CompanyName)
-                : (companyRange, CompanyName, productRange, ProjectName);
-            await using var stream = File.Create(playerSettingsPath);
-            await stream.WriteAsync(yaml.AsMemory(..first.Start));
-            await JsonSerializer.SerializeAsync(stream, firstValue);
-            await stream.WriteAsync(yaml.AsMemory(first.End..second.Start));
-            await JsonSerializer.SerializeAsync(stream, secondValue);
-            await stream.WriteAsync(yaml.AsMemory(second.End..));
+            var parser = YamlParser.FromBytes(yaml);
+            parser.SkipHeader();
+            parser.ReadWithVerify(ParseEventType.MappingStart);
+            if (!parser.GetScalarAsUtf8().SequenceEqual("PlayerSettings"u8))
+            {
+                throw new InvalidDataException("Expected PlayerSettings in ProjectSettings.asset.");
+            }
+            parser.ReadWithVerify(ParseEventType.Scalar);
+            parser.ReadWithVerify(ParseEventType.MappingStart);
 
+            var writer = new ArrayBufferWriter<byte>(yaml.Length + 256);
+            var offset = 0;
+            var remaining = PlayerSetting.All;
+            while (parser.CurrentEventType != ParseEventType.MappingEnd && remaining != PlayerSetting.None)
+            {
+                var setting = PlayerSetting.FromKey(parser.GetScalarAsUtf8());
+                parser.ReadWithVerify(ParseEventType.Scalar);
+                if ((remaining & setting) == 0)
+                {
+                    parser.SkipCurrentNode();
+                    continue;
+                }
+                remaining &= ~setting;
+
+                var value = setting switch
+                {
+                    PlayerSetting.ProductGuid => ProjectGuidBytes,
+                    PlayerSetting.CompanyName => CompanyNameBytes,
+                    PlayerSetting.OverrideDefaultApplicationIdentifier => "1"u8,
+                    PlayerSetting.ProductName or PlayerSetting.MetroPackageName or PlayerSetting.MetroApplicationDescription => ProjectNameBytes,
+                    _ => throw new UnreachableException()
+                };
+                var start = parser.CurrentEventStart.Position;
+                var end = parser.CurrentEventEnd.Position;
+                parser.ReadWithVerify(ParseEventType.Scalar);
+                writer.Write(yaml.AsSpan(offset, start - offset));
+                writer.Write(value);
+                offset = end;
+            }
+            if (remaining != PlayerSetting.None)
+            {
+                throw new InvalidDataException($"Missing PlayerSettings: {remaining}.");
+            }
+
+            writer.Write(yaml.AsSpan(offset));
+            await File.WriteAllBytesAsync(playerSettingsPath, writer.WrittenMemory);
         }
 
         static async Task ExtractProjectAsync(byte[] archive, string destinationPath)

@@ -35,6 +35,14 @@
     "type": "solution"
   },
   "symbols": {
+    "ProductGuid": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": {
+        "defaultFormat": "n"
+      },
+      "replaces": "UNITY_PRODUCT_GUID_PLACEHOLDER"
+    },
     "CompanyName": {
       "type": "parameter",
       "datatype": "string",
