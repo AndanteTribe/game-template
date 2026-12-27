@@ -8,6 +8,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NuGet.Versioning" Version="8.0.1" />
+    <PackageReference Include="VYaml" Version="1.6.2" />
   </ItemGroup>
 </Project>

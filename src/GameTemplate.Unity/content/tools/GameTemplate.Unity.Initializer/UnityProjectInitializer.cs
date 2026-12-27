@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
@@ -5,7 +6,7 @@ using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
+using VYaml.Parser;
 
 namespace GameTemplate.Unity.Initializer;
 
@@ -13,9 +14,11 @@ internal static class UnityProjectInitializer
 {
     private const string SolutionName = "GameTemplate.Unity";
     private const string EditorVersion = "UNITY_EDITOR_VERSION_PLACEHOLDER";
-    private const string PackageId = "com.unity.template.urp-blank";
-    private const string CompanyName = "DefaultCompany";
     private const string ProjectName = SolutionName + ".Unity";
+
+    private static ReadOnlySpan<byte> CompanyNameBytes => "\"DefaultCompany\""u8;
+    private static ReadOnlySpan<byte> ProjectNameBytes => "\"GameTemplate.Unity.Unity\""u8;
+    private static ReadOnlySpan<byte> ProjectGuidBytes => "UNITY_PRODUCT_GUID_PLACEHOLDER"u8;
 
     public static async Task RunAsync()
     {
@@ -25,13 +28,18 @@ internal static class UnityProjectInitializer
 
         using var client = new HttpClient();
         client.Timeout = TimeSpan.FromMinutes(10);
-        var (templateVersion, checksum, downloadUri) = await SelectTemplateAsync(client);
-        var archivePath = await GetTemplateArchiveAsync(client, templateVersion, checksum, downloadUri);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("game-template-unity");
+        var templateVersion = await SelectTemplateAsync(client, EditorVersion);
+        var archiveName = (Span<char>)stackalloc char[38+templateVersion.Length];
+        "jp.andantetribe.template.standard-".CopyTo(archiveName);
+        templateVersion.CopyTo(archiveName[34..]);
+        ".tgz".CopyTo(archiveName[(34 + templateVersion.Length)..]);
+        Console.WriteLine($"Downloading {archiveName} for Unity {EditorVersion}...");
+        var archive = await client.GetByteArrayAsync(
+            $"https://github.com/AndanteTribe/Standard.Template.Unity/releases/download/{templateVersion}/{archiveName}");
 
-        await CreateProjectAsync(archivePath, projectPath);
-        await Task.WhenAll(
-            UnityPackageInitializer.InitializeAsync(projectPath),
-            ResourcesInitializer.InitializeAsync(projectPath));
+        await CreateProjectAsync(archive, projectPath);
+        MoveRenderPipelineSettings(projectPath);
         Console.WriteLine("Unity project files created: " + projectPath + " (import/compilation deferred until first Editor launch)");
     }
 
@@ -102,85 +110,36 @@ internal static class UnityProjectInitializer
         }
     }
 
-    private static async Task<(string Version, string Checksum, Uri DownloadUri)> SelectTemplateAsync(HttpClient client)
+    private static async Task<string> SelectTemplateAsync(HttpClient client, string editorVersion)
     {
-        var versionText = EditorVersion.AsSpan();
-        var editorVersion = Version.Parse(versionText[..versionText.IndexOfAny("abfp")]);
-        Console.WriteLine("Finding the latest Universal 3D template for Unity " + editorVersion + "...");
-
-        var registryResponse = await client.GetFromJsonAsync<TemplateRegistryResponse>(
-            $"https://packages.unity.com/{PackageId}", InitializerJsonContext.Default.Options)
-                     ?? throw new InvalidDataException("Unity template registry returned a null response.");
-
-        var (selectedVersion, selectedTemplate) = FindLatestTemplate(registryResponse.Versions, editorVersion);
-        var distribution = selectedTemplate.Dist
-            ?? throw new InvalidDataException($"Unity template {selectedVersion} is missing distribution metadata.");
-        var checksum = distribution.Shasum;
-        var downloadUri = distribution.Tarball;
-        if (downloadUri.Scheme != Uri.UriSchemeHttps)
+        var text = editorVersion.AsSpan();
+        var suffix = text.IndexOfAny("abfp");
+        if (!Version.TryParse(suffix < 0 ? text : text[..suffix], out var version))
         {
-            throw new InvalidOperationException("The template download URL must use HTTPS.");
+            throw new ArgumentException($"Invalid Unity Editor version: {editorVersion}.");
         }
-        Console.WriteLine("Using Universal 3D template " + selectedVersion + " for Unity " + EditorVersion + ".");
-        return (selectedVersion, checksum, downloadUri);
 
-        static (string Version, TemplateVersion Template) FindLatestTemplate(Dictionary<string, TemplateVersion> versions, Version editorVersion)
+        if (version < new Version(6000, 7))
         {
-            (string Version, TemplateVersion Template)? latest = null;
-            foreach (var (version, template) in versions)
-            {
-                if (template.Unity is { } minimumUnity && minimumUnity > editorVersion)
-                {
-                    continue;
-                }
-
-                if (latest is null || TemplateVersionComparer.Compare(version, latest.Value.Version) > 0)
-                {
-                    latest = (version, template);
-                }
-            }
-
-            return latest ?? throw new InvalidOperationException($"No compatible Universal 3D template found for Unity {editorVersion}.");
+            throw new NotSupportedException($"No Standard.Template.Unity release configured for Unity {editorVersion}.");
         }
+
+        // Select the last compatible tag here once newer releases require a newer Editor.
+        var release = await client.GetFromJsonAsync(
+            "https://api.github.com/repos/AndanteTribe/Standard.Template.Unity/releases/latest",
+            InitializerJsonContext.Default.GitHubRelease);
+        if (string.IsNullOrWhiteSpace(release?.TagName))
+        {
+            throw new InvalidDataException("Standard.Template.Unity release is missing its tag.");
+        }
+        return release.TagName;
     }
 
-    private static async Task<string> GetTemplateArchiveAsync(HttpClient client, string templateVersion, string checksum, Uri downloadUri)
-    {
-        var cachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameTemplate.Unity", "UnityTemplates");
-        _ = Directory.CreateDirectory(cachePath);
-        var archiveName = PackageId + "-" + templateVersion + ".tgz";
-        var archivePath = Path.Combine(cachePath, archiveName);
-        if (!await HasChecksumAsync(archivePath, checksum))
-        {
-            var downloadPath = archivePath + "." + Guid.NewGuid().ToString("N") + ".download";
-            try
-            {
-                Console.WriteLine("Downloading " + archiveName + "...");
-                using (var response = await client.GetAsync(downloadUri, HttpCompletionOption.ResponseHeadersRead))
-                {
-                    _ = response.EnsureSuccessStatusCode();
-                    await using var destination = File.Create(downloadPath);
-                    await response.Content.CopyToAsync(destination);
-                }
-                if (!await HasChecksumAsync(downloadPath, checksum))
-                {
-                    throw new InvalidDataException("Unity template archive checksum mismatch.");
-                }
-                File.Move(downloadPath, archivePath, overwrite: true);
-            }
-            finally
-            {
-                File.Delete(downloadPath);
-            }
-        }
-        return archivePath;
-    }
-
-    private static async Task CreateProjectAsync(string archivePath, string projectPath)
+    private static async Task CreateProjectAsync(byte[] archive, string projectPath)
     {
         _ = Directory.CreateDirectory(projectPath);
         Console.WriteLine("Extracting project files (no Unity Editor startup)...");
-        await ExtractProjectAsync(archivePath, projectPath);
+        await ExtractProjectAsync(archive, projectPath);
         foreach (var requiredPath in (ReadOnlySpan<string>)["Assets", "Packages/manifest.json", "ProjectSettings/ProjectSettings.asset"])
         {
             var path = Path.Combine(projectPath, requiredPath);
@@ -193,33 +152,66 @@ internal static class UnityProjectInitializer
             File.WriteAllTextAsync(
                 Path.Combine(projectPath, "ProjectSettings", "ProjectVersion.txt"),
                 "m_EditorVersion: " + EditorVersion + "\n"),
-            UpdatePlayerSettingsAsync(projectPath),
-            UpdateBuildSettingsAsync(projectPath));
+            UpdatePlayerSettingsAsync(projectPath));
 
         static async Task UpdatePlayerSettingsAsync(string projectPath)
         {
             var playerSettingsPath = Path.Combine(projectPath, "ProjectSettings", "ProjectSettings.asset");
             var yaml = await File.ReadAllBytesAsync(playerSettingsPath);
 
-            var productRange = FindValueRange(yaml, "  productName: "u8);
-            var companyRange = FindValueRange(yaml, "  companyName: "u8);
-            var (first, firstValue, second, secondValue) = productRange.Start.Value < companyRange.Start.Value
-                ? (productRange, ProjectName, companyRange, CompanyName)
-                : (companyRange, CompanyName, productRange, ProjectName);
-            await using var stream = File.Create(playerSettingsPath);
-            await stream.WriteAsync(yaml.AsMemory(..first.Start));
-            await JsonSerializer.SerializeAsync(stream, firstValue);
-            await stream.WriteAsync(yaml.AsMemory(first.End..second.Start));
-            await JsonSerializer.SerializeAsync(stream, secondValue);
-            await stream.WriteAsync(yaml.AsMemory(second.End..));
+            var parser = YamlParser.FromBytes(yaml);
+            parser.SkipHeader();
+            parser.ReadWithVerify(ParseEventType.MappingStart);
+            if (!parser.GetScalarAsUtf8().SequenceEqual("PlayerSettings"u8))
+            {
+                throw new InvalidDataException("Expected PlayerSettings in ProjectSettings.asset.");
+            }
+            parser.ReadWithVerify(ParseEventType.Scalar);
+            parser.ReadWithVerify(ParseEventType.MappingStart);
 
+            var writer = new ArrayBufferWriter<byte>(yaml.Length + 256);
+            var offset = 0;
+            var remaining = PlayerSetting.All;
+            while (parser.CurrentEventType != ParseEventType.MappingEnd && remaining != PlayerSetting.None)
+            {
+                var setting = PlayerSetting.FromKey(parser.GetScalarAsUtf8());
+                parser.ReadWithVerify(ParseEventType.Scalar);
+                if ((remaining & setting) == 0)
+                {
+                    parser.SkipCurrentNode();
+                    continue;
+                }
+                remaining &= ~setting;
+
+                var value = setting switch
+                {
+                    PlayerSetting.ProductGuid => ProjectGuidBytes,
+                    PlayerSetting.CompanyName => CompanyNameBytes,
+                    PlayerSetting.OverrideDefaultApplicationIdentifier => "1"u8,
+                    PlayerSetting.ProductName or PlayerSetting.MetroPackageName or PlayerSetting.MetroApplicationDescription => ProjectNameBytes,
+                    _ => throw new UnreachableException()
+                };
+                var start = parser.CurrentEventStart.Position;
+                var end = parser.CurrentEventEnd.Position;
+                parser.ReadWithVerify(ParseEventType.Scalar);
+                writer.Write(yaml.AsSpan(offset, start - offset));
+                writer.Write(value);
+                offset = end;
+            }
+            if (remaining != PlayerSetting.None)
+            {
+                throw new InvalidDataException($"Missing PlayerSettings: {remaining}.");
+            }
+
+            writer.Write(yaml.AsSpan(offset));
+            await File.WriteAllBytesAsync(playerSettingsPath, writer.WrittenMemory);
         }
 
-        static async Task ExtractProjectAsync(string archivePath, string destinationPath)
+        static async Task ExtractProjectAsync(byte[] archive, string destinationPath)
         {
             const string prefixPath = "package/ProjectData~/";
-            await using var file = File.OpenRead(archivePath);
-            await using var gzip = new GZipStream(file, CompressionMode.Decompress);
+            using var stream = new MemoryStream(archive, writable: false);
+            await using var gzip = new GZipStream(stream, CompressionMode.Decompress);
             using var reader = new TarReader(gzip);
             var rootPath = Path.GetFullPath(destinationPath) + Path.DirectorySeparatorChar;
             while (await reader.GetNextEntryAsync() is { } entry)
@@ -229,7 +221,11 @@ internal static class UnityProjectInitializer
                     continue;
                 }
                 var relativePath = entry.Name.AsSpan(prefixPath.Length);
-                if (relativePath.Length == 0)
+                // Keep the Framework implementation and the resources manifest generated by dotnet new.
+                if (relativePath is ""
+                    or "Assets/Scripts/Runtime/SystemLifetimeScope.cs"
+                    or "Assets/Scripts/Runtime/SystemLifetimeScope.cs.meta"
+                    or "Packages/resources/package.json")
                 {
                     continue;
                 }
@@ -255,50 +251,25 @@ internal static class UnityProjectInitializer
         }
     }
 
-    private static async Task UpdateBuildSettingsAsync(string projectPath)
+    private static void MoveRenderPipelineSettings(string projectPath)
     {
-        var meta = await File.ReadAllBytesAsync(Path.Combine(projectPath, "Assets", "Scenes", "System.unity.meta"));
-        var sceneGuidRange = FindValueRange(meta, "guid: "u8);
-        var settingsPath = Path.Combine(projectPath, "ProjectSettings", "EditorBuildSettings.asset");
-        var yaml = await File.ReadAllBytesAsync(settingsPath);
-        var pathRange = FindValueRange(yaml, "    path: "u8);
-        if (!yaml.AsSpan()[pathRange].SequenceEqual("Assets/Scenes/SampleScene.unity"u8))
+        var sourcePath = Path.Combine(projectPath, "Assets", "Settings");
+        const string resourcesSettingsPath = "Packages/resources/Settings";
+        var destinationBuffer = (Span<char>)stackalloc char[projectPath.Length + 1 + resourcesSettingsPath.Length];
+        _ = Path.TryJoin(projectPath, resourcesSettingsPath, destinationBuffer, out var written);
+        var destinationPath = (ReadOnlySpan<char>)destinationBuffer[..written];
+        var sceneProfilePath = Path.Combine(sourcePath, "SampleSceneProfile.asset");
+        var sceneProfileDestination = Path.Combine(projectPath, "Assets", "Scenes", "SampleSceneProfile.asset");
+        File.Move(sceneProfilePath, sceneProfileDestination, overwrite: true);
+        File.Move(sceneProfilePath + ".meta", sceneProfileDestination + ".meta", overwrite: true);
+        foreach (var file in Directory.EnumerateFiles(sourcePath, "*", SearchOption.AllDirectories))
         {
-            throw new InvalidDataException("Expected SampleScene as the first scene in EditorBuildSettings.asset.");
+            var relativePath = file.AsSpan(sourcePath.Length + 1);
+            var destination = Path.Join(destinationPath, relativePath);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Move(file, destination, overwrite: true);
         }
-        var guidRange = FindValueRange(yaml, "    guid: "u8);
-        await using var stream = File.Create(settingsPath);
-        await stream.WriteAsync(yaml.AsMemory(..pathRange.Start));
-        stream.Write("Assets/Scenes/System.unity"u8);
-        await stream.WriteAsync(yaml.AsMemory(pathRange.End..guidRange.Start));
-        await stream.WriteAsync(meta.AsMemory()[sceneGuidRange]);
-        await stream.WriteAsync(yaml.AsMemory(guidRange.End..));
+        Directory.Delete(sourcePath, recursive: true);
+        File.Move(sourcePath + ".meta", string.Concat(destinationPath, ".meta"), overwrite: true);
     }
-
-    private static Range FindValueRange(ReadOnlySpan<byte> yaml, ReadOnlySpan<byte> prefix)
-    {
-        var match = yaml.IndexOf(prefix);
-        if (match < 0)
-        {
-            throw new InvalidDataException("Expected " + Encoding.UTF8.GetString(prefix) + " in YAML.");
-        }
-        var start = match + prefix.Length;
-        var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
-        return start..(end < 0 ? yaml.Length : start + end);
-    }
-
-    private static async Task<bool> HasChecksumAsync(string path, string expected)
-    {
-        if (!File.Exists(path))
-        {
-            return false;
-        }
-        await using var stream = File.OpenRead(path);
-        // Unity's registry supplies SHA-1 for archive integrity (not as a trust signature).
-        var hash = await SHA1.HashDataAsync(stream);
-        var actual = (Span<char>)stackalloc char[SHA1.HashSizeInBytes * 2];
-        _ = Convert.TryToHexString(hash, actual, out _);
-        return actual.Equals(expected.AsSpan(), StringComparison.OrdinalIgnoreCase);
-    }
-
 }

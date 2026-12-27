@@ -31,20 +31,18 @@
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/ProjectSettings/CsprojModifierSettings.json"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/ProjectSettings/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/ProjectSettings/Packages/com.unity.testtools.codecoverage/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/**/*"
              Exclude="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/*.dll"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.resources/**/*"
-             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.resources/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts.meta"
-             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/resources/package.json"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/resources/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests.meta"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests/**/*"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Tests/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scenes/**/*"
-             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Scenes/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/NuGet.config;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/NuGet.config.meta;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config.meta;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/package.json;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/package.json.meta"
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config;content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/packages.config.meta"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts/**/*"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Scripts/" />

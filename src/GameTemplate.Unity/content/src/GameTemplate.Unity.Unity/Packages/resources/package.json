@@ -1,7 +1,8 @@
 {
-  "name": "com.defaultcompany.gametemplate.unity.resources",
+  "name": "resources",
   "version": "1.0.0",
   "displayName": "GameTemplate.Unity Resources",
   "description": "Project resources.",
-  "author": { "name": "DefaultCompany" }
+  "author": { "name": "DefaultCompany" },
+  "dependencies": {}
 }
