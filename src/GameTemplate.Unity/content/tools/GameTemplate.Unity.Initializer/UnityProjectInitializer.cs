@@ -187,7 +187,6 @@ internal static class UnityProjectInitializer
                 {
                     PlayerSetting.ProductGuid => ProjectGuidBytes,
                     PlayerSetting.CompanyName => CompanyNameBytes,
-                    PlayerSetting.OverrideDefaultApplicationIdentifier => "1"u8,
                     PlayerSetting.ProductName or PlayerSetting.MetroPackageName or PlayerSetting.MetroApplicationDescription => ProjectNameBytes,
                     _ => throw new UnreachableException()
                 };
