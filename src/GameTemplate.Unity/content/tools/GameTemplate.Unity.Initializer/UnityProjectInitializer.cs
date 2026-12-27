@@ -40,7 +40,6 @@ internal static class UnityProjectInitializer
 
         await CreateProjectAsync(archive, projectPath);
         MoveRenderPipelineSettings(projectPath);
-        await UnityPackageInitializer.InitializeAsync(projectPath);
         Console.WriteLine("Unity project files created: " + projectPath + " (import/compilation deferred until first Editor launch)");
     }
 
