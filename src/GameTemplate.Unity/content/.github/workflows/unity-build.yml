@@ -80,6 +80,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: auto
+          customImage: unityci/editor:ubuntu-UNITY_EDITOR_VERSION_PLACEHOLDER-windows-coreclr-4
           projectPath: src/GameTemplate.Unity.Unity
           buildsPath: builds
           versioning: None
