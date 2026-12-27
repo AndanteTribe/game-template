@@ -65,7 +65,7 @@ jobs:
 
       - name: Restore Unity NuGet packages
         if: steps.unity-cache.outputs.cache-hit != 'true'
-        uses: $/.github/actions/restore-unity-nuget
+        uses: ./.github/actions/restore-unity-nuget
         with:
           project-path: src/GameTemplate.Unity.Unity
 
