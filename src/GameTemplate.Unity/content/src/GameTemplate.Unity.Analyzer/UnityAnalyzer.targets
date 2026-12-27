@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <UnityAnalyzerDirectory>$(MSBuildThisFileDirectory)../GameTemplate.Unity.Unity/Packages/com.defaultcompany.gametemplate.unity.analyzer/</UnityAnalyzerDirectory>
+    <UnityAnalyzerDirectory>$(MSBuildThisFileDirectory)../GameTemplate.Unity.Unity/Packages/analyzer/</UnityAnalyzerDirectory>
     <UnityAnalyzerFile>$(UnityAnalyzerDirectory)$(AssemblyName).dll</UnityAnalyzerFile>
   </PropertyGroup>
   <Target Name="BuildUnityAnalyzerIfMissing"
