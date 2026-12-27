@@ -154,8 +154,7 @@ internal static class UnityProjectInitializer
             File.WriteAllTextAsync(
                 Path.Combine(projectPath, "ProjectSettings", "ProjectVersion.txt"),
                 "m_EditorVersion: " + EditorVersion + "\n"),
-            UpdatePlayerSettingsAsync(projectPath),
-            UpdateBuildSettingsAsync(projectPath));
+            UpdatePlayerSettingsAsync(projectPath));
 
         static async Task UpdatePlayerSettingsAsync(string projectPath)
         {
@@ -224,7 +223,8 @@ internal static class UnityProjectInitializer
                     continue;
                 }
                 var relativePath = entry.Name.AsSpan(prefixPath.Length);
-                if (relativePath.Length == 0)
+                // The Framework implementation uses the script GUID referenced by Standard's System scene.
+                if (relativePath is "" or "Assets/Scripts/Runtime/SystemLifetimeScope.cs" or "Assets/Scripts/Runtime/SystemLifetimeScope.cs.meta")
                 {
                     continue;
                 }
@@ -248,37 +248,5 @@ internal static class UnityProjectInitializer
                 }
             }
         }
-    }
-
-    private static async Task UpdateBuildSettingsAsync(string projectPath)
-    {
-        var meta = await File.ReadAllBytesAsync(Path.Combine(projectPath, "Assets", "Scenes", "System.unity.meta"));
-        var sceneGuidRange = FindValueRange(meta, "guid: "u8);
-        var settingsPath = Path.Combine(projectPath, "ProjectSettings", "EditorBuildSettings.asset");
-        var yaml = await File.ReadAllBytesAsync(settingsPath);
-        var pathRange = FindValueRange(yaml, "    path: "u8);
-        if (!yaml.AsSpan()[pathRange].SequenceEqual("Assets/Scenes/SampleScene.unity"u8))
-        {
-            throw new InvalidDataException("Expected SampleScene as the first scene in EditorBuildSettings.asset.");
-        }
-        var guidRange = FindValueRange(yaml, "    guid: "u8);
-        await using var stream = File.Create(settingsPath);
-        await stream.WriteAsync(yaml.AsMemory(..pathRange.Start));
-        stream.Write("Assets/Scenes/System.unity"u8);
-        await stream.WriteAsync(yaml.AsMemory(pathRange.End..guidRange.Start));
-        await stream.WriteAsync(meta.AsMemory()[sceneGuidRange]);
-        await stream.WriteAsync(yaml.AsMemory(guidRange.End..));
-    }
-
-    private static Range FindValueRange(ReadOnlySpan<byte> yaml, ReadOnlySpan<byte> prefix)
-    {
-        var match = yaml.IndexOf(prefix);
-        if (match < 0)
-        {
-            throw new InvalidDataException("Expected " + Encoding.UTF8.GetString(prefix) + " in YAML.");
-        }
-        var start = match + prefix.Length;
-        var end = yaml[start..].IndexOfAny((byte)'\r', (byte)'\n');
-        return start..(end < 0 ? yaml.Length : start + end);
     }
 }
