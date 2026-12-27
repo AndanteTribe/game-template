@@ -1,4 +1,4 @@
 -nullable:enable
 -langVersion:14
 -analyzerconfig:.editorconfig
--ruleset:Packages/com.defaultcompany.gametemplate.unity.analyzer/Microsoft.Unity.Analyzers.ruleset
+-ruleset:Packages/analyzer/Microsoft.Unity.Analyzers.ruleset
