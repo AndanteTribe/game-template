@@ -84,10 +84,10 @@
       "datatype": "choice",
       "displayName": "Unity version",
       "description": "Unity Editor version (currently a placeholder version).",
-      "defaultValue": "6000.7.0f1",
+      "defaultValue": "6000.7.1f1",
       "replaces": "UNITY_EDITOR_VERSION_PLACEHOLDER",
       "choices": [
-        { "choice": "6000.7.0f1", "description": "Unity 6000.7.0f1" }
+        { "choice": "6000.7.1f1", "description": "Unity 6000.7.1f1" }
       ]
     }
   },
