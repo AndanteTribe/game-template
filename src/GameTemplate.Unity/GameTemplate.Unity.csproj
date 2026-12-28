@@ -46,7 +46,7 @@
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/nuget-packages/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Scripts/**/*"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/Scripts/" />
-    <Content Include="../../.editorconfig;../../.gitattributes;../../.gitignore"
+    <Content Include="../../.editorconfig;../../.gitattributes"
              Pack="true" PackagePath="content/" />
   </ItemGroup>
 </Project>

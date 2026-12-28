@@ -17,7 +17,7 @@
     {
       "source": "./",
       "target": "./",
-      "copyOnly": [".editorconfig", ".gitattributes", ".gitignore"],
+      "copyOnly": [".editorconfig", ".gitattributes"],
       "modifiers": [
         {
           "exclude": [
