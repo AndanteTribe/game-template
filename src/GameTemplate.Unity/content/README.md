@@ -28,3 +28,7 @@ Unity Hub から `src/GameTemplate.Unity.Unity` を Unity Editor `UNITY_EDITOR_V
 ![Scoped Registries に登録された OpenUPM とスコープ jp.andantetribe](docs/images/openupm.png)
 
 </details>
+
+## APM スキルの自動同期
+
+GitHub Actions で APM スキルの同期用プルリクエストを自動作成する場合は、リポジトリの **Settings → Actions → General → Workflow permissions** で **Allow GitHub Actions to create and approve pull requests** にチェックを入れ、**Save** を選択してください。
