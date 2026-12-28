@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <Hive>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '../sandbox/.hive'))</Hive>
+  </PropertyGroup>
+  <Target Name="Sandbox" DependsOnTargets="CleanSandbox">
+    <Exec Command="dotnet pack ../src/GameTemplate.Unity -o ../artifacts/sandbox -p:PackageVersion=0.0.0-local" />
+    <Exec Command='dotnet new install ../artifacts/sandbox/AndanteTribe.GameTemplate.Unity.0.0.0-local.nupkg --debug:custom-hive "$(Hive)"' />
+    <Exec Command='dotnet new game-unity -n Sandbox -o ../sandbox --debug:custom-hive "$(Hive)"' />
+  </Target>
+
+  <Target Name="CleanSandbox" Condition="Exists('../sandbox')">
+    <!-- Only inspect the ancestors of Library, so the cache is never traversed. -->
+    <ItemGroup>
+      <Level Include="../sandbox;../sandbox/src;../sandbox/src/Sandbox.Unity" />
+      <Directories Include="$([System.IO.Directory]::GetDirectories('%(Level.FullPath)'))"
+                   Condition="Exists('%(Level.FullPath)')" />
+      <Directories Remove="@(Level->'%(FullPath)');$([MSBuild]::NormalizePath('../sandbox/src/Sandbox.Unity/Library'))" />
+      <Files Include="../sandbox/*;../sandbox/src/*;../sandbox/src/Sandbox.Unity/*" />
+    </ItemGroup>
+    <RemoveDir Directories="@(Directories)" />
+    <Delete Files="@(Files)" />
+  </Target>
+</Project>
