@@ -17,7 +17,7 @@
     {
       "source": "./",
       "target": "./",
-      "copyOnly": [".editorconfig", ".gitattributes", ".gitignore"],
+      "copyOnly": [".editorconfig", ".gitattributes"],
       "modifiers": [
         {
           "exclude": [
@@ -53,14 +53,11 @@
     },
     "UnityVersion": {
       "type": "parameter",
-      "datatype": "choice",
+      "datatype": "string",
       "displayName": "Unity version",
-      "description": "Unity Editor version (currently a placeholder version).",
+      "description": "Unity Editor version (e.g. 6000.7.1f1).",
       "defaultValue": "6000.7.1f1",
-      "replaces": "UNITY_EDITOR_VERSION_PLACEHOLDER",
-      "choices": [
-        { "choice": "6000.7.1f1", "description": "Unity 6000.7.1f1" }
-      ]
+      "replaces": "UNITY_EDITOR_VERSION_PLACEHOLDER"
     }
   },
   "postActions": [

@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <Hive>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '../sandbox/.hive'))</Hive>
+  </PropertyGroup>
+  <Target Name="Sandbox" DependsOnTargets="CleanSandbox">
+    <Exec Command="dotnet pack ../src/GameTemplate.Unity -o ../artifacts/sandbox -p:PackageVersion=0.0.0-local" />
+    <Exec Command='dotnet new install ../artifacts/sandbox/AndanteTribe.GameTemplate.Unity.0.0.0-local.nupkg --debug:custom-hive "$(Hive)"' />
+    <Exec Command='dotnet new game-unity -n Sandbox -o ../sandbox --debug:custom-hive "$(Hive)"' />
+  </Target>
+
+  <Target Name="CleanSandbox" Condition="Exists('../sandbox')">
+    <!-- Inspect only the ancestors of the Unity and NuGetForUnity caches. -->
+    <PropertyGroup>
+      <UnityRoot>../sandbox/src/Sandbox.Unity</UnityRoot>
+      <NuGetRoot>$(UnityRoot)/Packages/nuget-packages</NuGetRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <Level Include="../sandbox;../sandbox/src;$(UnityRoot);$(UnityRoot)/Packages;$(NuGetRoot)" />
+      <Directories Include="$([System.IO.Directory]::GetDirectories('%(Level.FullPath)'))"
+                   Condition="Exists('%(Level.FullPath)')" />
+      <Directories Remove="@(Level->'%(FullPath)');$([MSBuild]::NormalizePath('$(UnityRoot)/Library'));$([MSBuild]::NormalizePath('$(NuGetRoot)/InstalledPackages'))" />
+      <Files Include="$([System.IO.Directory]::GetFiles('%(Level.FullPath)'))"
+             Condition="Exists('%(Level.FullPath)')" />
+      <Files Remove="$([MSBuild]::NormalizePath('$(NuGetRoot)/InstalledPackages.meta'))" />
+    </ItemGroup>
+    <RemoveDir Directories="@(Directories)" />
+    <Delete Files="@(Files)" />
+  </Target>
+</Project>

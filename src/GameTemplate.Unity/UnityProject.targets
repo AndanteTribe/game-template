@@ -4,6 +4,10 @@
     <UnitySetupDirectory>$(MSBuildThisFileDirectory)tools/GameTemplate.Unity.Initializer/</UnitySetupDirectory>
     <UnitySetupProject>$(UnitySetupDirectory)GameTemplate.Unity.Initializer.csproj</UnitySetupProject>
   </PropertyGroup>
+  <Target Name="CreateGitIgnoreIfMissing" BeforeTargets="Restore"
+          Condition="!Exists('$(MSBuildThisFileDirectory).gitignore')">
+    <Exec Command="dotnet new gitignore --no-update-check" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
   <Target Name="CreateUnityProjectIfMissing"
           BeforeTargets="Restore"
           Condition="'$(MSBuildThisFile)' == 'Directory.Solution.targets' And '$(SkipUnityInitialization)' != 'true' And Exists('$(UnitySetupProject)')">
