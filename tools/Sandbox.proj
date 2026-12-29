@@ -5,7 +5,8 @@
   <Target Name="Sandbox" DependsOnTargets="CleanSandbox">
     <Exec Command="dotnet pack ../src/GameTemplate.Unity -o ../artifacts/sandbox -p:PackageVersion=0.0.0-local" />
     <Exec Command='dotnet new install ../artifacts/sandbox/AndanteTribe.GameTemplate.Unity.0.0.0-local.nupkg --debug:custom-hive "$(Hive)"' />
-    <Exec Command='dotnet new game-unity -n Sandbox -o ../sandbox --debug:custom-hive "$(Hive)"' />
+    <Exec WorkingDirectory="../sandbox"
+          Command='dotnet new game-unity -n Sandbox --debug:custom-hive "$(Hive)"' />
   </Target>
 
   <Target Name="CleanSandbox" Condition="Exists('../sandbox')">
