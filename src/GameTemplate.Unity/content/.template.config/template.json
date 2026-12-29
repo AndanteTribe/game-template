@@ -68,8 +68,8 @@
       "type": "parameter",
       "datatype": "string",
       "displayName": "Root namespace (default: project name)",
-      "description": "Leave <ProjectName> unchanged to use the project name without a company prefix.",
-      "defaultValue": "<ProjectName>"
+      "description": "Leave blank to use the project name without a company prefix.",
+      "defaultValue": ""
     },
     "TrimmedRootNamespace": {
       "type": "generated",
@@ -86,7 +86,6 @@
       "generator": "coalesce",
       "parameters": {
         "sourceVariableName": "TrimmedRootNamespace",
-        "defaultValue": "<ProjectName>",
         "fallbackVariableName": "name{-VALUE-FORMS-}safe_namespace"
       },
       "replaces": "GameTemplate.RootNamespace"
