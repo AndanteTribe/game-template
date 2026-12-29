@@ -6,7 +6,7 @@
   "name": "GameTemplate.Unity",
   "shortName": "game-unity",
   "sourceName": "GameTemplate.Unity",
-  "preferNameDirectory": true,
+  "preferNameDirectory": false,
   "constraints": {
     "minimum-sdk": {
       "type": "sdk-version",
