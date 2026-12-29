@@ -1,7 +1,7 @@
 using System;
 using Microsoft.CodeAnalysis;
 
-namespace GameTemplate.Unity.Analyzer.Utils;
+namespace GameTemplate.RootNamespace.Analyzer.Utils;
 
 internal static class NamespaceExtensions
 {

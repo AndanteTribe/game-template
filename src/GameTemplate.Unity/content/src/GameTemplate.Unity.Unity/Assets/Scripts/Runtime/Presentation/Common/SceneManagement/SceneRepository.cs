@@ -1,6 +1,6 @@
 using Transition;
 
-namespace GameTemplate.Unity.Presentation.Common.SceneManagement;
+namespace GameTemplate.RootNamespace.Presentation.Common.SceneManagement;
 
 public sealed class SceneRepository : ContentDirectorySceneRepository<SceneName, PopupName>
 {

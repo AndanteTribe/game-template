@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Editor",
-  "rootNamespace": "GameTemplate.Unity.Editor",
+  "rootNamespace": "GameTemplate.RootNamespace.Editor",
   "references": [
     "GUID:b3c4611d055ad4f48bdd61f25214cd89"
   ],

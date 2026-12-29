@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Threading;
 using UnityEngine;
 
-namespace GameTemplate.Unity.Framework.System;
+namespace GameTemplate.RootNamespace.Framework.System;
 
 internal static class RuntimeInitializer
 {

@@ -1,4 +1,4 @@
-using GameTemplate.Unity.Initializer;
+using GameTemplate.RootNamespace.Initializer;
 
 try
 {

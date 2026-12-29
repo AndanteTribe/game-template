@@ -1,7 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace GameTemplate.Unity.Presentation.Common.SceneManagement;
+namespace GameTemplate.RootNamespace.Presentation.Common.SceneManagement;
 
 public sealed class SceneController
 {

@@ -1,4 +1,4 @@
-namespace GameTemplate.Unity.Initializer;
+namespace GameTemplate.RootNamespace.Initializer;
 
 [Flags]
 internal enum PlayerSetting : byte

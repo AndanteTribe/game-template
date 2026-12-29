@@ -1,10 +1,10 @@
-using GameTemplate.Unity.Domain.Common.Interfaces;
-using GameTemplate.Unity.Infrastructure.Shared.Common;
-using GameTemplate.Unity.Presentation.Common.SceneManagement;
+using GameTemplate.RootNamespace.Domain.Common.Interfaces;
+using GameTemplate.RootNamespace.Infrastructure.Shared.Common;
+using GameTemplate.RootNamespace.Presentation.Common.SceneManagement;
 using VContainer;
 using VContainer.Unity;
 
-namespace GameTemplate.Unity.Framework.System;
+namespace GameTemplate.RootNamespace.Framework.System;
 
 public sealed class SystemLifetimeScope : LifetimeScope
 {

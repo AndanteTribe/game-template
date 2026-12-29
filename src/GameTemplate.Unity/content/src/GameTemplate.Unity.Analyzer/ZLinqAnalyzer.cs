@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Immutable;
-using GameTemplate.Unity.Analyzer.Utils;
+using GameTemplate.RootNamespace.Analyzer.Utils;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace GameTemplate.Unity.Analyzer;
+namespace GameTemplate.RootNamespace.Analyzer;
 
 /// <summary>
 /// Reports System.Linq usage that should use ZLinq instead.

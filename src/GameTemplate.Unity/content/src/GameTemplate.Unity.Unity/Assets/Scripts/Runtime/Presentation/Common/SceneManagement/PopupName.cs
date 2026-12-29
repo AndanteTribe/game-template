@@ -1,4 +1,4 @@
-namespace GameTemplate.Unity.Presentation.Common.SceneManagement;
+namespace GameTemplate.RootNamespace.Presentation.Common.SceneManagement;
 
 public enum PopupName
 {

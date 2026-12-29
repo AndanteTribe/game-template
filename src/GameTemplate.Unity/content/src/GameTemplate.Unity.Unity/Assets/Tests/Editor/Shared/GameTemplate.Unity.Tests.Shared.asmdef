@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Tests.Shared",
-  "rootNamespace": "GameTemplate.Unity.Tests.Shared",
+  "rootNamespace": "GameTemplate.RootNamespace.Tests.Shared",
   "references": [
     "GUID:2270e4a31d35467faf69a7fee74d8ac0",
     "GUID:2a8817ca2dab4b64be1d5e08c27b7f57",

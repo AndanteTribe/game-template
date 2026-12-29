@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace GameTemplate.Unity.Editor;
+namespace GameTemplate.RootNamespace.Editor;
 
 internal static class EditorInitializer
 {

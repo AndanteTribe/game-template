@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Domain",
-  "rootNamespace": "GameTemplate.Unity.Domain",
+  "rootNamespace": "GameTemplate.RootNamespace.Domain",
   "references": [],
   "overrideReferences": true,
   "precompiledReferences": [
