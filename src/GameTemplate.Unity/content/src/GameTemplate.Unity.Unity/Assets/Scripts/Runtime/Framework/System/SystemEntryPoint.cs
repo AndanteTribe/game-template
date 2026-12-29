@@ -2,7 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using VContainer.Unity;
 
-namespace GameTemplate.Unity.Framework.System;
+namespace GameTemplate.RootNamespace.Framework.System;
 
 public sealed class SystemEntryPoint : IAsyncStartable
 {

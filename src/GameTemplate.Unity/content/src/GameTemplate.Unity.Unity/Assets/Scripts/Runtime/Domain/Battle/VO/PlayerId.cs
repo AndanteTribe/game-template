@@ -1,6 +1,6 @@
 using System;
 
-namespace GameTemplate.Unity.Domain.Battle.VO;
+namespace GameTemplate.RootNamespace.Domain.Battle.VO;
 
 /// <summary>
 /// Identifies a player by value, without mixing player IDs with other identifiers.

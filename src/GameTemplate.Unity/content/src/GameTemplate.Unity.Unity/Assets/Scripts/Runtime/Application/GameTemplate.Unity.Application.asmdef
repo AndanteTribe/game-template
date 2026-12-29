@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Application",
-  "rootNamespace": "GameTemplate.Unity.Application",
+  "rootNamespace": "GameTemplate.RootNamespace.Application",
   "references": ["GUID:2270e4a31d35467faf69a7fee74d8ac0"],
   "overrideReferences": true,
   "precompiledReferences": [

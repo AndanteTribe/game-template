@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using VYaml.Parser;
 
-namespace GameTemplate.Unity.Initializer;
+namespace GameTemplate.RootNamespace.Initializer;
 
 internal static class UnityProjectInitializer
 {

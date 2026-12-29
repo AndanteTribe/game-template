@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
-    <RootNamespace>GameTemplate.Unity.Tests.Shared</RootNamespace>
+    <RootNamespace>GameTemplate.RootNamespace.Tests.Shared</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <!-- IDE0005 requires XML documentation parsing during builds. -->

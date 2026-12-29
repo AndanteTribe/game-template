@@ -48,8 +48,48 @@
       "datatype": "string",
       "displayName": "Company name",
       "description": "Company or creator name used for Unity Player Settings companyName.",
-      "defaultValue": "DefaultCompany",
+      "defaultValue": "DefaultCompany"
+    },
+    "EffectiveCompanyName": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "CompanyName",
+        "steps": [
+          {
+            "regex": "^\\s*$",
+            "replacement": "DefaultCompany"
+          }
+        ]
+      },
       "replaces": "DefaultCompany"
+    },
+    "RootNamespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Root namespace (default: project name)",
+      "description": "Leave <ProjectName> unchanged to use the project name without a company prefix.",
+      "defaultValue": "<ProjectName>"
+    },
+    "TrimmedRootNamespace": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "RootNamespace",
+        "steps": [
+          { "regex": "^\\s+|\\s+$", "replacement": "" }
+        ]
+      }
+    },
+    "EffectiveRootNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "TrimmedRootNamespace",
+        "defaultValue": "<ProjectName>",
+        "fallbackVariableName": "name{-VALUE-FORMS-}safe_namespace"
+      },
+      "replaces": "GameTemplate.RootNamespace"
     },
     "UnityVersion": {
       "type": "parameter",

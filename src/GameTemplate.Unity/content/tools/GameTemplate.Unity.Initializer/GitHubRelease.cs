@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GameTemplate.Unity.Initializer;
+namespace GameTemplate.RootNamespace.Initializer;
 
 internal sealed class GitHubRelease
 {

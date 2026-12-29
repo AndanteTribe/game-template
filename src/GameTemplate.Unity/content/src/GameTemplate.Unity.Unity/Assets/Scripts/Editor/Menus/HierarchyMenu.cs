@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityExtensions;
 
-namespace GameTemplate.Unity.Editor.Menus;
+namespace GameTemplate.RootNamespace.Editor.Menus;
 
 /// <summary>
 /// Provides menu items for copying Hierarchy paths and trees.

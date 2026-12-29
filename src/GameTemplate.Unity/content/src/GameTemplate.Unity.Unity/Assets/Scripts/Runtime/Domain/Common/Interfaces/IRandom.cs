@@ -1,4 +1,4 @@
-namespace GameTemplate.Unity.Domain.Common.Interfaces;
+namespace GameTemplate.RootNamespace.Domain.Common.Interfaces;
 
 public interface IRandom
 {

@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Framework",
-  "rootNamespace": "GameTemplate.Unity.Framework",
+  "rootNamespace": "GameTemplate.RootNamespace.Framework",
   "references": [
     "GUID:b0214a6008ed146ff8f122a6a9c2f6cc",
     "GUID:2270e4a31d35467faf69a7fee74d8ac0",

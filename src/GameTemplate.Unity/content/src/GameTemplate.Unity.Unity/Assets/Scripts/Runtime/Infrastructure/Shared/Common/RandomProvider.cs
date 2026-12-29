@@ -1,7 +1,7 @@
 using NRandom;
-using IRandom = GameTemplate.Unity.Domain.Common.Interfaces.IRandom;
+using IRandom = GameTemplate.RootNamespace.Domain.Common.Interfaces.IRandom;
 
-namespace GameTemplate.Unity.Infrastructure.Shared.Common;
+namespace GameTemplate.RootNamespace.Infrastructure.Shared.Common;
 
 public sealed class RandomProvider(NRandom.IRandom random) : IRandom
 {

@@ -1,6 +1,6 @@
 {
   "name": "GameTemplate.Unity.Infrastructure.Shared",
-  "rootNamespace": "GameTemplate.Unity.Infrastructure.Shared",
+  "rootNamespace": "GameTemplate.RootNamespace.Infrastructure.Shared",
   "references": [
     "GUID:2270e4a31d35467faf69a7fee74d8ac0",
     "GUID:2a8817ca2dab4b64be1d5e08c27b7f57"

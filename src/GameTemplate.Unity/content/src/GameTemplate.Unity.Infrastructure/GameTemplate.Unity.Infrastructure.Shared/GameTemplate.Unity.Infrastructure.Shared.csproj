@@ -3,7 +3,7 @@
     <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
-    <RootNamespace>GameTemplate.Unity.Infrastructure.Shared</RootNamespace>
+    <RootNamespace>GameTemplate.RootNamespace.Infrastructure.Shared</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

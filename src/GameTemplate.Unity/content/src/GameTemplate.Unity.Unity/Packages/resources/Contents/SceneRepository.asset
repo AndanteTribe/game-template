@@ -11,6 +11,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3cf2ff4b05f9a54f9a40c991da5a4b7, type: 3}
   m_Name: SceneRepository
-  m_EditorClassIdentifier: GameTemplate.Unity.Presentation::GameTemplate.Unity.Presentation.Common.SceneManagement.SceneRepository
+  m_EditorClassIdentifier: GameTemplate.Unity.Presentation::GameTemplate.RootNamespace.Presentation.Common.SceneManagement.SceneRepository
   _scenes: []
   _popups: []

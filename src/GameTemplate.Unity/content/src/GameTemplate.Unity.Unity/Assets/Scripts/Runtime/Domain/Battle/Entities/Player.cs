@@ -1,7 +1,7 @@
 using System;
-using GameTemplate.Unity.Domain.Battle.VO;
+using GameTemplate.RootNamespace.Domain.Battle.VO;
 
-namespace GameTemplate.Unity.Domain.Battle.Entities;
+namespace GameTemplate.RootNamespace.Domain.Battle.Entities;
 
 /// <summary>
 /// A battle participant whose state is changed by services within the domain assembly.
