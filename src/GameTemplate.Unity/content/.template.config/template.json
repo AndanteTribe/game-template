@@ -48,7 +48,20 @@
       "datatype": "string",
       "displayName": "Company name",
       "description": "Company or creator name used for Unity Player Settings companyName.",
-      "defaultValue": "DefaultCompany",
+      "defaultValue": "DefaultCompany"
+    },
+    "EffectiveCompanyName": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "CompanyName",
+        "steps": [
+          {
+            "regex": "^\\s*$",
+            "replacement": "DefaultCompany"
+          }
+        ]
+      },
       "replaces": "DefaultCompany"
     },
     "UnityVersion": {
