@@ -40,6 +40,17 @@ internal static class UnityProjectInitializer
 
         await CreateProjectAsync(archive, projectPath);
         MoveRenderPipelineSettings(projectPath);
+#if (AddToSolution)
+        // Rider creates an unused AppN folder even when all outputs go to the solution root.
+        try
+        {
+            Directory.Delete(Path.GetFullPath("../../RIDER_OUTPUT_DIRECTORY_PLACEHOLDER", initializerPath), recursive: false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Could not remove Rider's temporary folder: {exception.Message}");
+        }
+#endif
         Console.WriteLine("Unity project files created: " + projectPath + " (import/compilation deferred until first Editor launch)");
     }
 

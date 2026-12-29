@@ -5,7 +5,6 @@
   "identity": "AndanteTribe.GameTemplate.Unity",
   "name": "GameTemplate.Unity",
   "shortName": "game-unity",
-  "sourceName": "GameTemplate.Unity",
   "preferNameDirectory": false,
   "constraints": {
     "minimum-sdk": {
@@ -15,12 +14,30 @@
   },
   "sources": [
     {
+      "condition": "(!AddToSolution)",
       "source": "./",
       "target": "./",
       "copyOnly": [".editorconfig", ".gitattributes"],
       "modifiers": [
         {
           "exclude": [
+            "apm_modules/**",
+            ".agents/skills/**",
+            "src/.unity-template-*/**",
+            "src/GameTemplate.Unity.Unity/Packages/.gitignore"
+          ]
+        }
+      ]
+    },
+    {
+      "condition": "(AddToSolution)",
+      "source": "./",
+      "target": "../",
+      "copyOnly": [".editorconfig", ".gitattributes"],
+      "modifiers": [
+        {
+          "exclude": [
+            "GameTemplate.Unity.slnx",
             "apm_modules/**",
             ".agents/skills/**",
             "src/.unity-template-*/**",
@@ -35,6 +52,61 @@
     "type": "solution"
   },
   "symbols": {
+    "HostId": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    },
+    "UseExistingSolution": {
+      "type": "parameter",
+      "datatype": "bool",
+      "displayName": "Use existing solution (Rider: Add New Project only)",
+      "description": "For an empty solution only. Writes directly into the solution directory and may overwrite existing files.",
+      "defaultValue": "false"
+    },
+    "ProjectName": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Project name (existing solution only)",
+      "description": "Use a C# identifier, e.g. CheapHorror. Leave blank to use Rider's default.",
+      "isEnabled": "UseExistingSolution",
+      "defaultValue": ""
+    },
+    "RiderOutputDirectory": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          { "regex": "(?s)\\A(?!App[0-9]+\\z).*", "replacement": "" }
+        ]
+      },
+      "replaces": "RIDER_OUTPUT_DIRECTORY_PLACEHOLDER"
+    },
+    "AddToSolution": {
+      "type": "computed",
+      "value": "(HostId == \"Rider\" && UseExistingSolution && RiderOutputDirectory != \"\")"
+    },
+    "ValidatedProjectName": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "ProjectName",
+        "steps": [
+          { "regex": "^\\s+|\\s+$", "replacement": "" },
+          { "regex": "(?s)\\A(?![A-Za-z_][A-Za-z0-9_]*\\z).*", "replacement": "" }
+        ]
+      }
+    },
+    "EffectiveProjectName": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "ValidatedProjectName",
+        "fallbackVariableName": "name"
+      },
+      "replaces": "GameTemplate.Unity",
+      "fileRename": "GameTemplate.Unity"
+    },
     "ProductGuid": {
       "type": "generated",
       "generator": "guid",
@@ -86,9 +158,14 @@
       "generator": "coalesce",
       "parameters": {
         "sourceVariableName": "TrimmedRootNamespace",
-        "fallbackVariableName": "name{-VALUE-FORMS-}safe_namespace"
+        "fallbackVariableName": "SafeProjectName"
       },
       "replaces": "GameTemplate.RootNamespace"
+    },
+    "SafeProjectName": {
+      "type": "derived",
+      "valueSource": "EffectiveProjectName",
+      "valueTransform": "safe_namespace"
     },
     "UnityVersion": {
       "type": "parameter",
@@ -101,6 +178,7 @@
   },
   "postActions": [
     {
+      "condition": "(!AddToSolution)",
       "description": "Restore the .NET solution and initialize Unity from AndanteTribe Standard.",
       "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
       "continueOnError": false,
@@ -111,7 +189,13 @@
   ],
   "primaryOutputs": [
     {
+      "condition": "(!AddToSolution)",
       "path": "GameTemplate.Unity.slnx"
-    }
+    },
+    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Analyzer/GameTemplate.Unity.Analyzer.csproj" },
+    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Application/GameTemplate.Unity.Application.csproj" },
+    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Domain/GameTemplate.Unity.Domain.csproj" },
+    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared/GameTemplate.Unity.Infrastructure.Shared.csproj" },
+    { "condition": "(AddToSolution)", "path": "../tests/GameTemplate.Unity.Tests.Shared/GameTemplate.Unity.Tests.Shared.csproj" }
   ]
 }

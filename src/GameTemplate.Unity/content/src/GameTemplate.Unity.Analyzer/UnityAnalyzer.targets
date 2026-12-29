@@ -6,6 +6,12 @@
   <Target Name="BuildUnityAnalyzerIfMissing"
           BeforeTargets="CollectPackageReferences;Restore"
           Condition="'$(SkipUnityAnalyzerInitialization)' != 'true' and (!Exists('$(UnityAnalyzerFile)') or !Exists('$(UnityAnalyzerDirectory)Microsoft.Unity.Analyzers.dll'))">
+<!--#if (AddToSolution) -->
+    <!-- Rider can restore added projects without running the solution Restore target. -->
+    <MSBuild Projects="$(MSBuildThisFileDirectory)../../Directory.Solution.targets"
+             Targets="CreateGitIgnoreIfMissing;CreateUnityProjectIfMissing"
+             Condition="Exists('$(MSBuildThisFileDirectory)../../Directory.Solution.targets')" />
+<!--#endif -->
     <Message Importance="high" Text="Building the Unity project analyzer..." />
     <!-- The inner restore/build must not launch this target again. -->
     <Exec Command="dotnet build &quot;$(MSBuildProjectFullPath)&quot; -c Release --property:SkipUnityAnalyzerInitialization=true"
