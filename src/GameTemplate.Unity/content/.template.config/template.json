@@ -14,7 +14,7 @@
   },
   "sources": [
     {
-      "condition": "(!AddToSolution)",
+      "condition": "(!UseExistingSolution)",
       "source": "./",
       "target": "./",
       "copyOnly": [".editorconfig", ".gitattributes"],
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "condition": "(AddToSolution)",
+      "condition": "(UseExistingSolution)",
       "source": "./",
       "target": "../",
       "copyOnly": [".editorconfig", ".gitattributes"],
@@ -52,39 +52,20 @@
     "type": "solution"
   },
   "symbols": {
-    "HostId": {
-      "type": "bind",
-      "binding": "HostIdentifier"
-    },
     "UseExistingSolution": {
       "type": "parameter",
       "datatype": "bool",
-      "displayName": "Use existing solution (Rider: Add New Project only)",
-      "description": "For an empty solution only. Writes directly into the solution directory and may overwrite existing files.",
+      "displayName": "Use existing solution (Add New Project only)",
+      "description": "Choose an output folder directly under an empty solution. Writes to the parent directory and may overwrite existing files.",
       "defaultValue": "false"
     },
     "ProjectName": {
       "type": "parameter",
       "datatype": "string",
       "displayName": "Project name (existing solution only)",
-      "description": "Use a C# identifier, e.g. CheapHorror. Leave blank to use Rider's default.",
+      "description": "Use a C# identifier, e.g. CheapHorror. Leave blank to use the default project name.",
       "isEnabled": "UseExistingSolution",
       "defaultValue": ""
-    },
-    "RiderOutputDirectory": {
-      "type": "generated",
-      "generator": "regex",
-      "parameters": {
-        "source": "name",
-        "steps": [
-          { "regex": "(?s)\\A(?!App[0-9]+\\z).*", "replacement": "" }
-        ]
-      },
-      "replaces": "RIDER_OUTPUT_DIRECTORY_PLACEHOLDER"
-    },
-    "AddToSolution": {
-      "type": "computed",
-      "value": "(HostId == \"Rider\" && UseExistingSolution && RiderOutputDirectory != \"\")"
     },
     "ValidatedProjectName": {
       "type": "generated",
@@ -178,7 +159,7 @@
   },
   "postActions": [
     {
-      "condition": "(!AddToSolution)",
+      "condition": "(!UseExistingSolution)",
       "description": "Restore the .NET solution and initialize Unity from AndanteTribe Standard.",
       "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
       "continueOnError": false,
@@ -189,13 +170,13 @@
   ],
   "primaryOutputs": [
     {
-      "condition": "(!AddToSolution)",
+      "condition": "(!UseExistingSolution)",
       "path": "GameTemplate.Unity.slnx"
     },
-    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Analyzer/GameTemplate.Unity.Analyzer.csproj" },
-    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Application/GameTemplate.Unity.Application.csproj" },
-    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Domain/GameTemplate.Unity.Domain.csproj" },
-    { "condition": "(AddToSolution)", "path": "../src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared/GameTemplate.Unity.Infrastructure.Shared.csproj" },
-    { "condition": "(AddToSolution)", "path": "../tests/GameTemplate.Unity.Tests.Shared/GameTemplate.Unity.Tests.Shared.csproj" }
+    { "condition": "(UseExistingSolution)", "path": "../src/GameTemplate.Unity.Analyzer/GameTemplate.Unity.Analyzer.csproj" },
+    { "condition": "(UseExistingSolution)", "path": "../src/GameTemplate.Unity.Application/GameTemplate.Unity.Application.csproj" },
+    { "condition": "(UseExistingSolution)", "path": "../src/GameTemplate.Unity.Domain/GameTemplate.Unity.Domain.csproj" },
+    { "condition": "(UseExistingSolution)", "path": "../src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared/GameTemplate.Unity.Infrastructure.Shared.csproj" },
+    { "condition": "(UseExistingSolution)", "path": "../tests/GameTemplate.Unity.Tests.Shared/GameTemplate.Unity.Tests.Shared.csproj" }
   ]
 }
