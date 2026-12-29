@@ -3,7 +3,17 @@ name: .NET Tests
 on:
   push:
     branches: [main]
-  pull_request: {}
+    paths: &test-paths
+      - 'tests/GameTemplate.Unity.Tests.Shared/**'
+      - 'src/GameTemplate.Unity.Analyzer/**'
+      - 'src/GameTemplate.Unity.Application/**'
+      - 'src/GameTemplate.Unity.Domain/**'
+      - 'src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared/**'
+      - 'src/GameTemplate.Unity.Unity/**'
+      - '.editorconfig'
+      - '.github/workflows/dotnet-test.yml'
+  pull_request:
+    paths: *test-paths
   workflow_dispatch: {}
 
 permissions: {}
@@ -39,7 +49,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          if ! find TestResults -name coverage.cobertura.xml -type f -print -quit | grep -q .; then
+          if [[ -z "$(find TestResults -name coverage.cobertura.xml -type f -print -quit)" ]]; then
             echo 'No coverage report was generated (there may be no tests yet).' >> "$GITHUB_STEP_SUMMARY"
             echo 'generated=false' >> "$GITHUB_OUTPUT"
             exit 0

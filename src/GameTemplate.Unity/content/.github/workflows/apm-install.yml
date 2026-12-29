@@ -32,12 +32,16 @@ jobs:
 
       - name: Install APM dependencies
         uses: microsoft/apm-action@64544310be26812256300543071bfbaa8bc93aad # v1.12.0
+        with:
+          # Match Dependabot until it supports lockfile v4: https://github.com/dependabot/dependabot-core/issues/17008
+          apm-version: '0.34.0'
 
       - name: Create or update the APM skills pull request
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: feature/update-apm-skills
           TITLE: "chore: sync APM skills"
+          BODY: 'Sync `.agents/skills/` and `apm.lock.yaml` with the result of `apm install`.'
         shell: bash
         run: |
           mkdir -p .agents/skills
@@ -55,7 +59,7 @@ jobs:
           pr=$(gh pr list --base main --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
           if [[ -z "$pr" ]]; then
             gh pr create --base main --head "$BRANCH" --title "$TITLE" \
-              --body 'Sync `.agents/skills/` and `apm.lock.yaml` with the result of `apm install`.'
+              --body "$BODY"
           else
             echo "Updated $pr"
           fi

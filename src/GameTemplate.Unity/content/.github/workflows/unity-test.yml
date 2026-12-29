@@ -3,7 +3,12 @@ name: Unity Tests
 on:
   push:
     branches: [main]
-  pull_request: {}
+    paths: &test-paths
+      - 'src/GameTemplate.Unity.Unity/**'
+      - '.github/actions/restore-unity-nuget/**'
+      - '.github/workflows/unity-test.yml'
+  pull_request:
+    paths: *test-paths
   workflow_dispatch: {}
 
 permissions: {}
@@ -65,7 +70,7 @@ jobs:
 
       - name: Restore Unity NuGet packages
         if: steps.unity-cache.outputs.cache-hit != 'true'
-        uses: ./.github/actions/restore-unity-nuget
+        uses: $/.github/actions/restore-unity-nuget
         with:
           project-path: src/GameTemplate.Unity.Unity
 
