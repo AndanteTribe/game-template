@@ -6,6 +6,7 @@ on:
     paths: &test-paths
       - 'src/GameTemplate.Unity.Unity/**'
       - '.github/actions/restore-unity-nuget/**'
+      - '.github/workflows/unity-test.yml'
   pull_request:
     paths: *test-paths
   workflow_dispatch: {}

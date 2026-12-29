@@ -10,6 +10,8 @@ on:
       - 'src/GameTemplate.Unity.Domain/**'
       - 'src/GameTemplate.Unity.Infrastructure/GameTemplate.Unity.Infrastructure.Shared/**'
       - 'src/GameTemplate.Unity.Unity/**'
+      - '.editorconfig'
+      - '.github/workflows/dotnet-test.yml'
   pull_request:
     paths: *test-paths
   workflow_dispatch: {}

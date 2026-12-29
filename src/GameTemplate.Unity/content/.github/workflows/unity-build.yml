@@ -6,6 +6,7 @@ on:
     paths: &build-paths
       - 'src/GameTemplate.Unity.Unity/**'
       - '.github/actions/restore-unity-nuget/**'
+      - '.github/workflows/unity-build.yml'
   pull_request:
     paths: *build-paths
   workflow_dispatch: {}
