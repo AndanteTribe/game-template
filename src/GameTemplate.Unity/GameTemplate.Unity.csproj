@@ -36,10 +36,10 @@
     <Content Include="content/src/GameTemplate.Unity.Unity/Packages/analyzer/**/*"
              Exclude="content/src/GameTemplate.Unity.Unity/Packages/analyzer/*.dll"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/analyzer/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/resources/package.json"
-             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/resources/" />
-    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/resources/Contents/**/*"
-             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/resources/Contents/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/project-resources/package.json"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/project-resources/" />
+    <Content Include="content/src/GameTemplate.Unity.Unity/Packages/project-resources/Contents/**/*"
+             Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Packages/project-resources/Contents/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests.meta"
              Pack="true" PackagePath="content/src/GameTemplate.Unity.Unity/Assets/" />
     <Content Include="content/src/GameTemplate.Unity.Unity/Assets/Tests/**/*"
