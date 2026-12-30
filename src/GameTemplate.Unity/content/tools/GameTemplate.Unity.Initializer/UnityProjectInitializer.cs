@@ -16,8 +16,8 @@ internal static class UnityProjectInitializer
     private const string EditorVersion = "UNITY_EDITOR_VERSION_PLACEHOLDER";
     private const string ProjectName = SolutionName + ".Unity";
 
-    private static ReadOnlySpan<byte> CompanyNameBytes => "\"DefaultCompany\""u8;
-    private static ReadOnlySpan<byte> ProjectNameBytes => "\"GameTemplate.Unity.Unity\""u8;
+    private static ReadOnlySpan<byte> CompanyNameBytes => "DefaultCompany"u8;
+    private static ReadOnlySpan<byte> ProjectNameBytes => "GameTemplate.Unity.Unity"u8;
     private static ReadOnlySpan<byte> ProjectGuidBytes => "UNITY_PRODUCT_GUID_PLACEHOLDER"u8;
 
     public static async Task RunAsync()
