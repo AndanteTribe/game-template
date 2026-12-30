@@ -70,7 +70,9 @@ jobs:
 
       - name: Restore Unity NuGet packages
         if: steps.unity-cache.outputs.cache-hit != 'true'
-        uses: $/.github/actions/restore-unity-nuget
+        # Reuse the checkout to avoid downloading the Unity repository during job setup.
+        # ghasec-ignore: workspace-relative-action
+        uses: ./.github/actions/restore-unity-nuget # zizmor: ignore[self-repository]
         with:
           project-path: src/GameTemplate.Unity.Unity
 
