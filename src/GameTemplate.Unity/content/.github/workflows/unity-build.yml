@@ -74,10 +74,9 @@ jobs:
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           GAME_CI_DOCKER_SHM_SIZE: 8g
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          # For serial-based Unity Pro activation, replace UNITY_LICENSE with:
+          # For serial-based Unity Pro activation, uncomment the next line:
           # UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: StandaloneWindows64
