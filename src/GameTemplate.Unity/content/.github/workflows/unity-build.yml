@@ -13,9 +13,11 @@ jobs:
   build:
     name: Build Windows App
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: read
+    env:
+      UNITY_EDITOR_IMAGE: unityci/editor:ubuntu-UNITY_EDITOR_VERSION_PLACEHOLDER-windows-coreclr-4
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,7 +37,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/unity-docker-image.tar
-          key: unity-docker-v1-${{ runner.os }}-${{ runner.arch }}-StandaloneWindows64-${{ hashFiles('src/GameTemplate.Unity.Unity/ProjectSettings/ProjectVersion.txt', '.github/workflows/unity-build.yml') }}
+          key: unity-docker-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.UNITY_EDITOR_IMAGE }}
 
       - name: Load cached Docker image
         if: steps.docker-cache.outputs.cache-hit == 'true'
@@ -71,6 +73,7 @@ jobs:
       - name: Build Windows app
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
+          GAME_CI_DOCKER_SHM_SIZE: 8g
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -79,7 +82,7 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           unityVersion: auto
-          customImage: unityci/editor:ubuntu-UNITY_EDITOR_VERSION_PLACEHOLDER-windows-coreclr-4
+          customImage: ${{ env.UNITY_EDITOR_IMAGE }}
           projectPath: src/GameTemplate.Unity.Unity
           buildsPath: builds
           versioning: None
@@ -89,14 +92,7 @@ jobs:
         shell: bash
         env:
           IMAGE_ARCHIVE: ${{ runner.temp }}/unity-docker-image.tar
-        run: |
-          images=$(docker image ls --filter 'reference=unityci/editor:*' --format '{{.Repository}}:{{.Tag}}')
-          if [ -z "$images" ]; then
-            echo '::error::No Unity Editor image found after build.'
-            exit 1
-          fi
-          mapfile -t image_refs <<< "$images"
-          docker save --output "$IMAGE_ARCHIVE" "${image_refs[@]}"
+        run: docker save --output "$IMAGE_ARCHIVE" "$UNITY_EDITOR_IMAGE"
 
       - name: Upload Windows build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
