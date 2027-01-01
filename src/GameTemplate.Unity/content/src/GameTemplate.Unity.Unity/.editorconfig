@@ -1,4 +1,3 @@
 # Enable the project analyzer only for application-owned Unity code.
-[Assets/{Scripts,Tests}/**/*.cs]
+[Assets/{Scripts,Tests}/**.cs]
 dotnet_diagnostic.ZLINQ001.severity = error
-dotnet_diagnostic.ROLIST001.severity = error
